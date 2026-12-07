@@ -18,11 +18,16 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 // Custom Adapter: ResponderModel -> item_responder.xml
 class ResponderAdapter(
     context: Context,
-    private val responders: List<ResponderModel>
+    private val responders: List<ResponderModel>,
+    private val onSelectUnit: ((ResponderModel) -> Unit)? = null
 ) : ArrayAdapter<ResponderModel>(context, 0, responders) {
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val binding = ItemResponderBinding.inflate(LayoutInflater.from(context), parent, false)
+        val binding = if (convertView != null) {
+            ItemResponderBinding.bind(convertView)
+        } else {
+            ItemResponderBinding.inflate(LayoutInflater.from(context), parent, false)
+        }
         val view = binding.root
         val data = responders[position]
 
@@ -59,6 +64,7 @@ class ResponderAdapter(
 
         // Aksi klik dipasang di adapter, bukan di Fragment
         view.setOnClickListener {
+            onSelectUnit?.invoke(data)
             MaterialAlertDialogBuilder(context)
                 .setTitle(data.namaUnit)
                 .setMessage(

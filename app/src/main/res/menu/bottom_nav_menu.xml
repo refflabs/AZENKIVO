@@ -14,6 +14,10 @@
         android:icon="@drawable/ic_panduan"
         android:title="Panduan" />
     <item
+        android:id="@+id/laporan"
+        android:icon="@drawable/ic_laporan"
+        android:title="Laporan" />
+    <item
         android:id="@+id/profil"
         android:icon="@drawable/ic_profil"
         android:title="Profil" />

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Panduan SOP AZENKIVO -->
+<!-- Panduan SOP AZENKIVO - Modul P10: TabLayout & RecyclerView -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -27,103 +27,34 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:text="@string/pand_intro" />
 
-    <!-- Implementasi ChipGroup untuk filter kategori SOP -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:clipToPadding="false"
-        android:paddingHorizontal="24dp"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupKategori"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:checkedChip="@+id/chipSemua"
-            app:chipSpacingHorizontal="8dp"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSemua"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:fontFamily="@font/jakarta_semibold"
-                android:text="@string/pand_chip_all" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipP3k"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/jakarta_semibold"
-                android:text="@string/pand_chip_p3k" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipBencana"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/jakarta_semibold"
-                android:text="@string/pand_chip_bencana" />
-
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    <LinearLayout
+    <!-- Modul P10: TabLayout tepat di bawah judul, ikon + badge diatur di TabLayoutMediator -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutPanduan"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
         android:layout_marginTop="16dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:background="@drawable/bg_tab_container"
+        app:tabGravity="fill"
+        app:tabIconTint="@color/selector_tab_icon"
+        app:tabIndicatorColor="@color/brand"
+        app:tabIndicatorFullWidth="false"
+        app:tabIndicatorHeight="3dp"
+        app:tabMode="fixed"
+        app:tabRippleColor="@color/brand_tint"
+        app:tabSelectedTextColor="@color/brand"
+        app:tabTextAppearance="@style/AzenkivoTabTextAppearance"
+        app:tabTextColor="@color/ink_secondary" />
 
-        <TextView
-            style="@style/Azenkivo.Type.Title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityHeading="true"
-            android:text="@string/pand_list_title"
-            android:textSize="17sp" />
-
-        <TextView
-            android:id="@+id/tvJumlahSop"
-            style="@style/Azenkivo.Type.BodySmall"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            tools:text="8 panduan" />
-    </LinearLayout>
-
-    <!-- Satu grup daftar: permukaan putih, garis 1dp, sudut 16dp -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- Modul P10: ViewPager2 mengisi sisa layar, isinya Fragment tiap tab -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerPanduan"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="16dp"
-        android:layout_weight="1"
-        app:cardBackgroundColor="@color/surface"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/stroke"
-        app:strokeWidth="1dp">
-
-        <ListView
-            android:id="@+id/listViewSop"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:divider="@color/stroke"
-            android:dividerHeight="1dp"
-            android:listSelector="@android:color/transparent"
-            android:scrollbars="none" />
-    </com.google.android.material.card.MaterialCardView>
+        android:layout_marginTop="8dp"
+        android:layout_weight="1" />
 
 </LinearLayout>

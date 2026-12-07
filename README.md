@@ -32,7 +32,7 @@ Tugas mata kuliah **Pemrograman Mobile (TI432228)** · Politeknik Caltex Riau
 ### 🛡️ Beranda
 - Sapaan **Halo, *username*** dari SharedPreferences
 - Kartu status kondisi sekitar → **Info BMKG** (WebView)
-- **Tombol SOS tahan 2 detik**: progress mengisi, getar, lalu konfirmasi. Lepas sebelum penuh = batal
+- **Tombol SOS**: ketuk, lalu konfirmasi lewat AlertDialog
 - Panggilan cepat **112 · 119 · 113 · 115** (`ACTION_DIAL`)
 - Kartu **Tentang AZENKIVO** → DetailActivity
 
@@ -50,10 +50,10 @@ Tugas mata kuliah **Pemrograman Mobile (TI432228)** · Politeknik Caltex Riau
 <tr>
 <td valign="top">
 
-### 📖 Panduan
-- 8 SOP P3K & bencana: CPR, pendarahan, luka bakar, tersedak, patah tulang, gempa, kebakaran, banjir
-- **ListView + SimpleAdapter**
-- Detail SOP dikirim lewat `putExtra`, ditampilkan sebagai **timeline langkah** + tombol panggil nomor yang sesuai
+### 📖 Panduan & Fasilitas
+- **TabLayout + ViewPager2** 3 tab dengan ikon & badge: **P3K**, **Bencana**, **Fasilitas**
+- 8 SOP P3K & bencana dalam **RecyclerView** (`SopAdapter`), detail dikirim lewat `putExtra`
+- 12 lokasi fasilitas darurat dalam **Grid 2 kolom** + **ChipGroup** filter + **Glide**
 
 </td>
 <td valign="top">
@@ -67,7 +67,7 @@ Tugas mata kuliah **Pemrograman Mobile (TI432228)** · Politeknik Caltex Riau
 </tr>
 </table>
 
-**Menu toolbar:** 🔦 senter · ✉️ kirim pesan darurat (WhatsApp/SMS) · 📞 telepon kontak keluarga
+**Menu toolbar:** ✉️ kirim pesan darurat (WhatsApp/SMS) · 📞 telepon kontak keluarga
 
 **Login:** CardView, TextInputLayout, validasi kolom kosong, Toast hasil input, mode **Tamu** untuk keadaan darurat.
 
@@ -83,7 +83,7 @@ flowchart LR
     M --> P[Panduan]
     M --> R[Profil]
     B -->|Tentang AZENKIVO| D[DetailActivity]
-    B -->|tahan SOS| T
+    B -->|SOS + konfirmasi| T
     P -->|putExtra| SD[SopDetailActivity]
     R -->|Keluar| A{AlertDialog}
     A -->|Ya: hapus SharedPreferences| L
@@ -105,8 +105,12 @@ flowchart LR
 | **P6** SharedPreferences | `user_pref` → `isLogin`, `username` | `LoginActivity.kt`, `SplashActivity.kt` |
 | **P6** Splash Screen | `lifecycleScope` + `delay(2000)` + cek login | `SplashActivity.kt` |
 | **P7** Fragment + Bottom Navigation | `replaceFragment()` tanpa back stack | `MainActivity.kt`, `bottom_nav_menu.xml` |
-| **P7** ListView SimpleAdapter | 8 data SOP | `PanduanFragment.kt` |
-| **P7** Custom Adapter + Glide | Model, `getView()`, klik di adapter | `Tracking/ResponderAdapter.kt` |
+| **P7** ListView + ArrayAdapter | Dialog "Semua" hotline (`simple_list_item_1`) | `HomeFragment.kt` |
+| **P7** ListView + Custom Adapter + Glide | Model, `getView()`, klik di adapter | `Tracking/ResponderAdapter.kt` |
+| **P9** ChipGroup, Wave Header, GridLayout | Filter fasilitas, `bg_header_wafe`, hotline 2×2 | `FasilitasFragment.kt`, `fragment_home.xml` |
+| **P9** Tutorial Screen + DotsIndicator | 3 Fragment + `ViewPager2` + menu info | `TutorialActivity.kt`, `Tutorial/` |
+| **P10** TabLayout + ViewPager2 + Badge | `TabLayoutMediator`, ikon & badge 3 tab | `PanduanFragment.kt`, `PanduanTabsAdapter.kt` |
+| **P10** RecyclerView (Linear & Grid) | Daftar SOP (Linear), fasilitas darurat (Grid 2 kolom) | `SopAdapter.kt`, `FasilitasAdapter.kt` |
 
 > [!TIP]
 > Di Modul P7, Bottom Navigation ada di `BaseActivity`. Di proyek ini perannya dipegang **MainActivity**, supaya alur tugas *Login → MainActivity* tetap terpenuhi.
@@ -133,9 +137,11 @@ app/src/main/java/com/example/azenkivo/
 ├── DetailActivity.kt        # Detail proyek
 ├── SopDetailActivity.kt     # Detail SOP (timeline langkah)
 ├── WebViewActivity.kt       # Info BMKG
+├── TutorialActivity.kt      # Onboarding 3 Fragment + ViewPager2 + DotsIndicator
+├── Tutorial/                # Tutorial1-3Fragment, TutorialFragmentAdapter
 ├── Home/HomeFragment.kt
 ├── Tracking/                # TrackingFragment, ResponderModel, ResponderAdapter
-├── Panduan/PanduanFragment.kt
+├── Panduan/                 # PanduanFragment, PanduanTabsAdapter, SopP3k/SopBencanaFragment, FasilitasFragment
 ├── Profile/ProfileFragment.kt
 └── ui/custom/ThinkingOrbView.kt   # Loading bola titik di splash
 
@@ -153,7 +159,7 @@ app/src/main/res/
 | Bahasa | Kotlin |
 | SDK | min 29 (Android 10) · target 37 |
 | Build | Gradle Kotlin DSL + version catalog, AGP 9.3.2 |
-| UI | XML + ViewBinding, Material Components 1.14.0 (Material 3), ConstraintLayout 2.2.2, CardView 1.0.0 |
+| UI | XML + ViewBinding, Material Components 1.14.0 (Material 3), ConstraintLayout 2.2.2, CardView 1.0.0, RecyclerView 1.3.2, ViewPager2 1.1.0, GridLayout 1.0.0 |
 | Lifecycle | lifecycle-runtime-ktx 2.9.4 |
 | Gambar | Glide 4.16.0 |
 

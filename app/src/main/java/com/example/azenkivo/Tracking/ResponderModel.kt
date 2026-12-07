@@ -1,6 +1,6 @@
 package com.example.azenkivo.Tracking
 
-// Wadah data satu unit responder
+// Wadah data satu unit responder (mendukung koordinat live dari VPS)
 data class ResponderModel(
     val namaUnit: String,
     val instansi: String,
@@ -8,5 +8,7 @@ data class ResponderModel(
     val jarak: String,
     val eta: String,
     val nomor: String,
-    val fotoUrl: String
+    val fotoUrl: String,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0
 )

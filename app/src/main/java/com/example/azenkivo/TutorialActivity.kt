@@ -1,10 +1,16 @@
 package com.example.azenkivo
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.viewpager2.widget.ViewPager2
 import com.example.azenkivo.Tutorial.Tutorial1Fragment
 import com.example.azenkivo.Tutorial.Tutorial2Fragment
@@ -20,9 +26,22 @@ class TutorialActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        )
 
         binding = ActivityTutorialBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        val topBarPaddingTop = binding.topBarTutorial.paddingTop
+        val bottomBarPaddingBottom = binding.bottomBarTutorial.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.topBarTutorial.updatePadding(top = topBarPaddingTop + bars.top)
+            binding.bottomBarTutorial.updatePadding(bottom = bottomBarPaddingBottom + bars.bottom)
+            insets
+        }
 
         // Setup ViewPager2 dengan adapter 3 Fragment (Modul P9 5.3)
         val fragmentsList = listOf(

@@ -36,11 +36,9 @@
     <string name="home_area_action">Info BMKG</string>
     <string name="home_area_desc">Kondisi sekitar Anda aman. Peringatan gempa M 5.2, 12 kilometer barat laut. Ketuk untuk info BMKG.</string>
     <string name="home_sos">SOS</string>
-    <string name="home_sos_desc">Tombol SOS. Tahan dua detik untuk mengirim sinyal darurat.</string>
-    <string name="home_sos_action">kirim sinyal SOS</string>
-    <string name="home_sos_title">Tahan untuk SOS</string>
-    <string name="home_sos_caption">Lepas untuk batal · 2 detik</string>
-    <string name="home_sos_hint">Tahan tombol SOS selama 2 detik</string>
+    <string name="home_sos_desc">Tombol SOS. Ketuk untuk mengirim sinyal darurat.</string>
+    <string name="home_sos_title">Kirim SOS</string>
+    <string name="home_sos_caption">Ketuk, lalu konfirmasi</string>
     <string name="home_hotline_title">Panggilan cepat</string>
     <string name="home_hotline_all">Semua (4)</string>
     <string name="home_112_label">Darurat umum</string>
@@ -69,7 +67,7 @@
     <!-- TrackingFragment -->
     <string name="track_title">Live Tracking</string>
     <string name="track_subtitle">%1$d unit menuju lokasi Anda</string>
-    <string name="track_map_desc">Peta simulasi: posisi Anda dan rute unit responder terdekat</string>
+    <string name="track_map_desc">Peta live OpenStreetMap: lokasi Anda, laporan darurat, posko evakuasi, dan unit responder terdekat</string>
     <string name="track_gps">GPS aktif · presisi 3 m</string>
     <string name="track_eta_label">Unit terdekat tiba dalam</string>
     <string name="track_distance">%1$s dari lokasi Anda</string>
@@ -97,9 +95,10 @@
     <!-- PanduanFragment -->
     <string name="pand_title">Panduan SOP</string>
     <string name="pand_subtitle">P3K &amp; mitigasi bencana</string>
-    <string name="pand_intro">Pilih situasi untuk melihat langkahnya.</string>
+    <string name="pand_intro">Geser tab untuk melihat SOP dan fasilitas darurat terdekat.</string>
     <string name="pand_list_title">Daftar SOP</string>
     <string name="pand_count">%1$d panduan</string>
+    <string name="pand_card_desc">%1$s, kategori %2$s. %3$s</string>
 
     <!-- SopDetailActivity -->
     <string name="det_toolbar">Detail SOP</string>
@@ -142,11 +141,8 @@
     <string name="prof_version">Versi 1.0</string>
 
     <!-- Menu toolbar -->
-    <string name="menu_senter_on">Nyalakan senter</string>
-    <string name="menu_senter_off">Matikan senter</string>
     <string name="menu_pesan_darurat">Kirim pesan darurat</string>
     <string name="menu_kontak_keluarga">Telepon kontak keluarga</string>
-    <string name="senter_tidak_ada">HP ini tidak punya senter</string>
     <string name="pesan_darurat_isi">Saya %1$s sedang dalam keadaan darurat dan butuh bantuan. Tolong hubungi saya segera.</string>
     <string name="pesan_darurat_pilih">Kirim lewat</string>
     <string name="kontak_kosong_judul">Kontak keluarga belum diisi</string>
@@ -175,22 +171,33 @@
     <string name="dp_chip_ui">Material 3</string>
     <string name="dp_features_title">Fitur</string>
     <string name="dp_f1_title">Tombol SOS</string>
-    <string name="dp_f1_body">Tahan 2 detik, lokasi dikirim ke petugas terdekat.</string>
-    <string name="dp_f2_title">Tracking petugas</string>
-    <string name="dp_f2_body">Lihat jarak, waktu tiba, dan hubungi petugas langsung.</string>
+    <string name="dp_f1_body">Ketuk SOS lalu konfirmasi, lokasi dikirim ke petugas terdekat.</string>
+    <string name="dp_f2_title">Peta Pantauan Langsung</string>
+    <string name="dp_f2_body">Peta interaktif dengan penanda Laporan Darurat, Posko Evakuasi, dan Unit Responder terdekat.</string>
     <string name="dp_f3_title">Panduan P3K &amp; bencana</string>
     <string name="dp_f3_body">8 panduan langkah demi langkah.</string>
     <string name="dp_f4_title">Nomor darurat</string>
     <string name="dp_f4_body">112, 119, 113, 115 sekali ketuk.</string>
     <string name="dp_f5_title">Data medis</string>
     <string name="dp_f5_body">Golongan darah, kontak keluarga, dan catatan medis di Profil.</string>
-    <string name="dp_tech_title">Teknologi</string>
-    <string name="dp_tech_body">Kotlin · ViewBinding · Intent · SharedPreferences · AlertDialog · CardView · Fragment · Bottom Navigation · ListView · Glide · WebView · ChipGroup · GridLayout</string>
+    <string name="dp_tech_title">Layanan &amp; Keunggulan</string>
+    <string name="dp_tech_body">Peta Lokasi Langsung · Laporan Kejadian &amp; Posko Evakuasi · Pemantauan Unit Terdekat · Panduan P3K &amp; Siaga Bencana · Akses Data Saat Offline · Koordinasi Antar-Instansi</string>
 
-    <!-- ChipGroup Filter Panduan -->
-    <string name="pand_chip_all">Semua</string>
-    <string name="pand_chip_p3k">Pertolongan Pertama (P3K)</string>
-    <string name="pand_chip_bencana">Mitigasi Bencana</string>
+    <!-- Modul P10: TabLayout Panduan -->
+    <string name="tab_panduan_p3k">P3K</string>
+    <string name="tab_panduan_bencana">Bencana</string>
+    <string name="tab_panduan_fasilitas">Fasilitas</string>
+
+    <!-- Modul P10: RecyclerView Fasilitas Darurat -->
+    <string name="fas_list_title">Fasilitas terdekat</string>
+    <string name="fas_count">%1$d lokasi</string>
+    <string name="fas_chip_all">Semua</string>
+    <string name="fas_chip_kesehatan">Kesehatan</string>
+    <string name="fas_chip_penyelamatan">Penyelamatan</string>
+    <string name="fas_jarak">%1$s · %2$s</string>
+    <string name="fas_toast">Anda memilih %1$s (%2$s)</string>
+    <string name="fas_card_desc">%1$s, %2$s, berjarak %3$s, %4$s</string>
+    <string name="fas_image_desc">Foto fasilitas</string>
 
     <!-- Tutorial Screen (3 Fragment) -->
     <string name="tut_skip">Lewati</string>
@@ -200,8 +207,8 @@
 
     <string name="tut1_step">LANGKAH 1 DARI 3 · TANGGAP DARURAT</string>
     <string name="tut1_title">Sinyal SOS &amp; Hotline Satu Sentuhan</string>
-    <string name="tut1_desc">Kirim sinyal darurat SOS hanya dengan menahan tombol selama 2 detik. Hubungi langsung layanan 112, Ambulans (119), Damkar (113), dan Basarnas (115).</string>
-    <string name="tut1_point1">Tahan 2 detik untuk mencegah tombol tertekan tidak sengaja</string>
+    <string name="tut1_desc">Kirim sinyal darurat SOS cukup dengan satu ketukan lalu konfirmasi. Hubungi langsung layanan 112, Ambulans (119), Damkar (113), dan Basarnas (115).</string>
+    <string name="tut1_point1">Dialog konfirmasi mencegah SOS terkirim tidak sengaja</string>
     <string name="tut1_point2">Koordinat lokasi GPS otomatis dikirim ke petugas terdekat</string>
     <string name="tut1_point3">Akses cepat 4 nomor hotline darurat nasional 24 jam</string>
 

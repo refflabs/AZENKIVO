@@ -10,11 +10,6 @@
         app:showAsAction="always" />
 
     <item
-        android:id="@+id/action_senter"
-        android:title="@string/menu_senter_on"
-        app:showAsAction="never" />
-
-    <item
         android:id="@+id/action_pesan_darurat"
         android:title="@string/menu_pesan_darurat"
         app:showAsAction="never" />

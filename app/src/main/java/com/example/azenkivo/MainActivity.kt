@@ -1,9 +1,6 @@
 package com.example.azenkivo
 
-import android.content.Context
 import android.content.Intent
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.graphics.Color
 import android.os.Bundle
@@ -20,6 +17,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.example.azenkivo.Home.HomeFragment
+import com.example.azenkivo.Laporan.FragmentLaporan
 import com.example.azenkivo.Panduan.PanduanFragment
 import com.example.azenkivo.Profile.ProfileFragment
 import com.example.azenkivo.Tracking.TrackingFragment
@@ -32,18 +30,8 @@ class MainActivity : AppCompatActivity() {
     // ViewBinding
     private lateinit var binding: ActivityMainBinding
 
-    // Senter (lampu kilat kamera belakang)
-    private val cameraManager by lazy { getSystemService(Context.CAMERA_SERVICE) as CameraManager }
-    private var kameraSenterId: String? = null
-    private var senterNyala = false
-    private val torchCallback = object : CameraManager.TorchCallback() {
-        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
-            if (cameraId == kameraSenterId) {
-                senterNyala = enabled
-                invalidateOptionsMenu()
-            }
-        }
-    }
+    // Fokus koordinat sementara ketika pengguna memilih laporan/posko atau mengirim SOS
+    var pendingMapFocus: Triple<Double, Double, String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,8 +56,6 @@ class MainActivity : AppCompatActivity() {
         }
         terapkanWarnaHeader(binding.bottomNavView.selectedItemId)
 
-        kameraSenterId = cariKameraSenter()
-        kameraSenterId?.let { cameraManager.registerTorchCallback(torchCallback, null) }
 
         binding.bottomNavView.setOnItemSelectedListener {
             when (it.itemId) {
@@ -86,6 +72,11 @@ class MainActivity : AppCompatActivity() {
                 R.id.panduan -> {
                     replaceFragment(PanduanFragment())
                     terapkanWarnaHeader(R.id.panduan)
+                    true
+                }
+                R.id.laporan -> {
+                    replaceFragment(FragmentLaporan())
+                    terapkanWarnaHeader(R.id.laporan)
                     true
                 }
                 R.id.profil -> {
@@ -122,28 +113,22 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNavView.selectedItemId = menuId
     }
 
+    // Pindah ke tab Live Tracking sekaligus memfokuskan kamera peta ke koordinat tertentu
+    fun bukaPetaDiLokasi(lat: Double, lng: Double, label: String) {
+        pendingMapFocus = Triple(lat, lng, label)
+        binding.bottomNavView.selectedItemId = R.id.tracking
+    }
+
     // Option Menu Toolbar
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.toolbar_menu, menu)
         return true
     }
 
-    // Judul menu senter mengikuti status nyala/mati
-    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        menu?.findItem(R.id.action_senter)?.setTitle(
-            if (senterNyala) R.string.menu_senter_off else R.string.menu_senter_on
-        )
-        return super.onPrepareOptionsMenu(menu)
-    }
-
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_notifikasi -> {
                 showNotifikasiDialog()
-                true
-            }
-            R.id.action_senter -> {
-                ubahSenter()
                 true
             }
             R.id.action_pesan_darurat -> {
@@ -155,28 +140,6 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             else -> super.onOptionsItemSelected(item)
-        }
-    }
-
-    private fun cariKameraSenter(): String? = try {
-        cameraManager.cameraIdList.firstOrNull { id ->
-            cameraManager.getCameraCharacteristics(id)
-                .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-        }
-    } catch (e: Exception) {
-        null
-    }
-
-    private fun ubahSenter() {
-        val id = kameraSenterId
-        if (id == null) {
-            Toast.makeText(this, R.string.senter_tidak_ada, Toast.LENGTH_SHORT).show()
-            return
-        }
-        try {
-            cameraManager.setTorchMode(id, !senterNyala)
-        } catch (e: Exception) {
-            Toast.makeText(this, R.string.senter_tidak_ada, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -194,9 +157,9 @@ class MainActivity : AppCompatActivity() {
     // Telepon nomor kontak keluarga yang diisi di Profil
     private fun teleponKontakKeluarga() {
         val kontak = getSharedPreferences("user_pref", MODE_PRIVATE).getString("kontak_darurat", null)
-        val nomor = kontak?.let { Regex("""\+?\d[\d\s-]{5,}\d""").find(it)?.value }
-            ?.replace(Regex("""[\s-]"""), "")
-        if (nomor != null) {
+        // Ambil angka saja dari isian, contoh "Ibu - 0812 3456 7890" -> "081234567890"
+        val nomor = kontak?.filter { it.isDigit() } ?: ""
+        if (nomor.length >= 6) {
             startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$nomor")))
         } else {
             MaterialAlertDialogBuilder(this)
@@ -209,15 +172,6 @@ class MainActivity : AppCompatActivity() {
                 .setNegativeButton(R.string.kontak_kosong_batal) { dialog, _ -> dialog.dismiss() }
                 .show()
         }
-    }
-
-    // Matikan senter saat aplikasi ditutup
-    override fun onDestroy() {
-        kameraSenterId?.let {
-            cameraManager.unregisterTorchCallback(torchCallback)
-            if (senterNyala) try { cameraManager.setTorchMode(it, false) } catch (e: Exception) { }
-        }
-        super.onDestroy()
     }
 
     private fun showNotifikasiDialog() {

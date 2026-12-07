@@ -2,9 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Izin internet: untuk Glide dan WebView Info BMKG -->
+    <!-- Izin internet & status jaringan: untuk API VPS, Glide, WebView BMKG, dan peta OSM -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Izin lokasi -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Izin lokasi untuk Live Tracking GPS -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
@@ -63,6 +64,12 @@
         <activity
             android:name=".WebViewActivity"
             android:exported="false" />
+
+        <!-- Modul P12: Form Input Laporan Darurat (Room Database) -->
+        <activity
+            android:name=".Laporan.LaporanFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 

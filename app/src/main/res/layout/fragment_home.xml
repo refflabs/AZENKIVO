@@ -216,7 +216,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Tombol SOS: tahan 2 detik, isi merah tua bergerak dari kiri -->
+            <!-- Tombol SOS: ketuk lalu konfirmasi lewat AlertDialog -->
             <FrameLayout
                 android:id="@+id/btnSos"
                 android:layout_width="match_parent"
@@ -226,17 +226,8 @@
                 android:clickable="true"
                 android:contentDescription="@string/home_sos_desc"
                 android:focusable="true"
-                android:hapticFeedbackEnabled="true"
-                android:longClickable="true">
+                android:foreground="?attr/selectableItemBackground">
 
-                <!-- Isi progress (scaleX 0 -> 1) -->
-                <View
-                    android:id="@+id/sosFill"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@color/danger_strong"
-                    android:importantForAccessibility="no"
-                    android:scaleX="0" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

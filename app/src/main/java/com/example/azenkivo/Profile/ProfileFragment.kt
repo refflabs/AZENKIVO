@@ -20,11 +20,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.azenkivo.MainActivity
 import com.example.azenkivo.R
+import com.example.azenkivo.data.api.RetrofitClient
+import com.example.azenkivo.data.model.Tenant
 import com.example.azenkivo.databinding.DialogInputBinding
 import com.example.azenkivo.databinding.FragmentProfileBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
 
@@ -95,6 +99,10 @@ class ProfileFragment : Fragment() {
             )
         }
 
+        // Pengaturan SaaS Multi-Tenant Workspace
+        perbaruiStatusWorkspace()
+        binding.rowWorkspace.setOnClickListener { pilihWorkspaceSaas() }
+
         // Pengaturan
         binding.switchNotif.isChecked = pref.getBoolean(KEY_NOTIF, true)
         binding.switchNotif.setOnCheckedChangeListener { _, aktif ->
@@ -123,10 +131,57 @@ class ProfileFragment : Fragment() {
         }
     }
 
+    private fun perbaruiStatusWorkspace() {
+        val b = _binding ?: return
+        val ctx = requireContext()
+        val name = RetrofitClient.getTenantName(ctx)
+        val plan = RetrofitClient.getTenantPlan(ctx)
+        b.tvWorkspaceStatus.text = "$name · $plan"
+    }
+
+    // Pilih wilayah / instansi komando tanggap darurat
+    private fun pilihWorkspaceSaas() {
+        val ctx = requireContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val fallback = listOf(
+                Tenant(code = "bpbd-pku", name = "BPBD Kota Pekanbaru", plan = "Pusdalops Kota", region = "Pekanbaru, Riau"),
+                Tenant(code = "pcr-siaga", name = "Satgas Kampus PCR", plan = "Unit Relawan Kampus", region = "Rumbai, Pekanbaru")
+            )
+            val fromServer = runCatching { RetrofitClient.service.getTenants().items }
+                .getOrDefault(emptyList())
+                .ifEmpty { fallback }
+            val allOption = Tenant(
+                code = RetrofitClient.ALL_TENANTS_CODE,
+                name = "Semua Wilayah",
+                plan = "Koordinasi Gabungan",
+                region = "Semua Wilayah"
+            )
+            val daftar = fromServer + allOption
+            if (_binding == null) return@launch
+
+            val currentCode = RetrofitClient.getTenantCode(ctx)
+            val checkedIdx = daftar.indexOfFirst { it.code == currentCode }.coerceAtLeast(0)
+            val labels = daftar.map { "${it.name} (${it.plan})" }.toTypedArray()
+
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle("Pilih Wilayah & Instansi")
+                .setSingleChoiceItems(labels, checkedIdx) { dialog, pos ->
+                    val chosen = daftar[pos]
+                    RetrofitClient.saveTenant(ctx, chosen)
+                    perbaruiStatusWorkspace()
+                    Toast.makeText(ctx, "Wilayah aktif: ${chosen.name}", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                }
+                .setNegativeButton(R.string.prof_cancel) { dialog, _ -> dialog.dismiss() }
+                .show()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         // Status izin bisa berubah setelah kembali dari Pengaturan sistem
         perbaruiStatusGps()
+        perbaruiStatusWorkspace()
     }
 
     // Identitas medis

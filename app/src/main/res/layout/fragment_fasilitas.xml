@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Isi tab Fasilitas: ChipGroup filter + RecyclerView grid 2 kolom (Modul P10) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".Panduan.FasilitasFragment">
+
+    <!-- ChipGroup filter kategori fasilitas (Modul P9, Tantangan P10 5.6) -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupFasilitas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        app:checkedChip="@+id/chipSemuaFasilitas"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="4dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipSemuaFasilitas"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:fontFamily="@font/jakarta_semibold"
+            android:text="@string/fas_chip_all" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipKesehatan"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jakarta_semibold"
+            android:text="@string/fas_chip_kesehatan" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipPenyelamatan"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jakarta_semibold"
+            android:text="@string/fas_chip_penyelamatan" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Azenkivo.Type.Title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/fas_list_title"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/tvJumlahFasilitas"
+            style="@style/Azenkivo.Type.BodySmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            tools:text="12 lokasi" />
+    </LinearLayout>
+
+    <!-- RecyclerView grid: padding 20dp + margin item 4dp = tepi 24dp, jarak antar kartu 8dp -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvFasilitas"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="16dp"
+        android:scrollbars="none"
+        tools:itemCount="4"
+        tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+        tools:listitem="@layout/item_fasilitas"
+        tools:spanCount="2" />
+
+</LinearLayout>
