@@ -1,365 +1,459 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live Tracking Map AZENKIVO (OpenStreetMap osmdroid + Kategori VPS BaaS) -->
+<!-- Live Tracking Map AZENKIVO: Full Map + Draggable Bottom Sheet (tanpa scroll nanggung) -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/map_bg"
     tools:context=".Tracking.TrackingFragment">
 
-    <!-- Batas atas panel bawah -->
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideSheet"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_begin="316dp" />
-
-    <!-- Peta Live Interaktif OpenStreetMap (tanpa API Key Google Maps) -->
-    <org.osmdroid.views.MapView
-        android:id="@+id/mapView"
-        android:layout_width="0dp"
-        android:layout_height="340dp"
-        android:contentDescription="@string/track_map_desc"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Header melayang mini: Toolbar dalam permukaan putih -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardHeader"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="12dp"
-        app:cardBackgroundColor="@color/surface"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:strokeColor="@color/stroke"
-        app:strokeWidth="1dp">
-
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:theme="@style/ThemeOverlay.Azenkivo.Toolbar"
-            app:contentInsetStart="16dp"
-            app:popupTheme="@style/ThemeOverlay.Azenkivo.Toolbar"
-            app:subtitleTextAppearance="@style/AzenkivoToolbarSubtitle"
-            app:subtitleTextColor="@color/ink_secondary"
-            app:titleTextAppearance="@style/AzenkivoToolbarTitle"
-            app:titleTextColor="@color/ink" />
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- Chip Live Sync VPS (kiri bawah peta, ketuk untuk refresh manual) -->
-    <LinearLayout
-        android:id="@+id/chipSync"
-        android:layout_width="wrap_content"
-        android:layout_height="32dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_chip_surface"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        app:layout_constraintBottom_toTopOf="@+id/guideSheet"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <View
-            android:id="@+id/dotSync"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_circle"
-            android:backgroundTint="@color/accent" />
-
-        <TextView
-            android:id="@+id/tvSyncStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:fontFamily="@font/jakarta_semibold"
-            android:text="Terhubung"
-            android:textColor="@color/ink"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <!-- Chip status GPS (kanan bawah peta, ketuk untuk fokus ke lokasi Anda) -->
-    <LinearLayout
-        android:id="@+id/chipGps"
-        android:layout_width="wrap_content"
-        android:layout_height="32dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_chip_surface"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        app:layout_constraintBottom_toTopOf="@+id/guideSheet"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <View
-            android:id="@+id/dotGps"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_circle"
-            android:backgroundTint="@color/status_online" />
-
-        <TextView
-            android:id="@+id/tvStatusGps"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:fontFamily="@font/jakarta_semibold"
-            android:text="@string/track_gps"
-            android:textColor="@color/ink"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <!-- Panel bawah -->
-    <LinearLayout
-        android:id="@+id/sheet"
+    <!-- Area utama: Peta penuh + panel geser (BottomSheet) di atas bar aksi -->
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/coordinatorTracking"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_sheet_top"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/dividerBottom"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/guideSheet">
+        app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Pegangan -->
-        <View
-            android:layout_width="32dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_sheet_handle"
-            android:importantForAccessibility="no" />
-
-        <!-- Filter Kategori Pin Peta Live (Modul P9 ChipGroup) -->
-        <HorizontalScrollView
+        <!-- Peta Live Interaktif OpenStreetMap penuh di belakang panel -->
+        <org.osmdroid.views.MapView
+            android:id="@+id/mapView"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:clipToPadding="false"
-            android:paddingHorizontal="20dp"
-            android:scrollbars="none">
+            android:layout_height="match_parent"
+            android:background="@color/map_bg"
+            android:contentDescription="@string/track_map_desc" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupMapFilter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:checkedChip="@+id/chipMapSemua"
-                app:chipSpacingHorizontal="8dp"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMapSemua"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:fontFamily="@font/jakarta_semibold"
-                    android:text="Semua" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMapDarurat"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/jakarta_semibold"
-                    android:text="Laporan Darurat" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMapPosko"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/jakarta_semibold"
-                    android:text="Posko Evakuasi" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMapResponder"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/jakarta_semibold"
-                    android:text="Responder" />
-            </com.google.android.material.chip.ChipGroup>
-        </HorizontalScrollView>
-
-        <!-- Ringkasan unit terdekat + status live -->
+        <!-- Header melayang + baris status koneksi & GPS di bagian atas peta -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="24dp">
+            android:layout_gravity="top"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/stroke"
+                app:strokeWidth="1dp">
+
+                <androidx.appcompat.widget.Toolbar
+                    android:id="@+id/toolbar"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:theme="@style/ThemeOverlay.Azenkivo.Toolbar"
+                    app:contentInsetStart="16dp"
+                    app:popupTheme="@style/ThemeOverlay.Azenkivo.Toolbar"
+                    app:subtitleTextAppearance="@style/AzenkivoToolbarSubtitle"
+                    app:subtitleTextColor="@color/ink_secondary"
+                    app:titleTextAppearance="@style/AzenkivoToolbarTitle"
+                    app:titleTextColor="@color/ink" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Baris chip status Terhubung (kiri) & GPS Live (kanan) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/chipSync"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_chip_inset"
+                    android:clickable="true"
+                    android:contentDescription="@string/track_sync_desc"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <View
+                        android:id="@+id/dotSync"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/accent" />
+
+                    <TextView
+                        android:id="@+id/tvSyncStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/jakarta_semibold"
+                        android:text="@string/track_sync_connected"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <LinearLayout
+                    android:id="@+id/chipGps"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_chip_inset"
+                    android:clickable="true"
+                    android:contentDescription="@string/track_gps_desc"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <View
+                        android:id="@+id/dotGps"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/status_patrol" />
+
+                    <TextView
+                        android:id="@+id/tvStatusGps"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/jakarta_semibold"
+                        android:text="@string/track_gps_searching"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Atribusi OpenStreetMap di bawah baris status agar tidak tertimbun panel geser -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="4dp"
+                android:background="#CCFFFFFF"
+                android:fontFamily="@font/jakarta_regular"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="@string/peta_atribusi"
+                android:textColor="@color/ink"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Panel bawah geser (BottomSheet) -->
+        <LinearLayout
+            android:id="@+id/sheet"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_sheet_top"
+            android:elevation="8dp"
+            android:orientation="vertical"
+            app:behavior_expandedOffset="84dp"
+            app:behavior_fitToContents="false"
+            app:behavior_halfExpandedRatio="0.56"
+            app:behavior_hideable="false"
+            app:behavior_peekHeight="196dp"
+            app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/sheetHandleArea"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:minHeight="48dp"
+                android:clickable="true"
+                android:contentDescription="@string/track_sheet_toggle_desc"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="12dp">
 
-                <TextView
-                    style="@style/Azenkivo.Type.Overline"
+                <View
+                    android:layout_width="36dp"
+                    android:layout_height="4dp"
+                    android:background="@drawable/bg_sheet_handle"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
+
+            <!-- Filter Kategori Pin Peta Live -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingHorizontal="24dp"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupMapFilter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/track_eta_label" />
+                    app:checkedChip="@+id/chipMapSemua"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
 
-                <TextView
-                    android:id="@+id/tvEta"
-                    style="@style/Azenkivo.Type.Headline"
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMapSemua"
+                        style="@style/Azenkivo.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:fontFamily="@font/jakarta_semibold"
+                        android:text="@string/track_filter_all" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMapDarurat"
+                        style="@style/Azenkivo.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jakarta_semibold"
+                        android:text="@string/track_filter_laporan"
+                        app:chipIcon="@drawable/ic_warning_mark"
+                        app:chipIconSize="18dp"
+                        app:chipIconTint="@color/selector_chip_ikon_laporan" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMapPosko"
+                        style="@style/Azenkivo.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jakarta_semibold"
+                        android:text="@string/track_filter_posko"
+                        app:chipIcon="@drawable/ic_posko"
+                        app:chipIconSize="18dp"
+                        app:chipIconTint="@color/selector_chip_ikon_posko" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMapResponder"
+                        style="@style/Azenkivo.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jakarta_semibold"
+                        android:text="@string/track_filter_petugas"
+                        app:chipIcon="@drawable/ic_ambulans"
+                        app:chipIconSize="18dp"
+                        app:chipIconTint="@color/selector_chip_ikon_petugas" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <!-- Ringkasan unit terdekat + badge jumlah titik -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="24dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Azenkivo.Type.BodySmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/track_eta_label"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvEta"
+                        style="@style/Azenkivo.Type.Headline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textSize="22sp"
+                        tools:text="4 menit" />
+
+                    <TextView
+                        android:id="@+id/tvJarak"
+                        style="@style/Azenkivo.Type.BodySmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        tools:text="1.4 km dari lokasi Anda" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:accessibilityLiveRegion="polite"
-                    android:textSize="22sp"
-                    tools:text="4 menit" />
+                    android:background="@drawable/bg_badge_brand"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
+
+                    <TextView
+                        android:id="@+id/tvBadgeLive"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jakarta_semibold"
+                        android:textColor="@color/brand"
+                        tools:text="12 titik aktif"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Baris judul daftar (ketuk untuk membuka/menutup daftar penuh) -->
+            <LinearLayout
+                android:id="@+id/rowListHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="?attr/selectableItemBackground"
+                android:minHeight="48dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="8dp">
 
                 <TextView
-                    android:id="@+id/tvJarak"
+                    style="@style/Azenkivo.Type.Title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:text="@string/track_list_title"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvJumlahUnit"
                     style="@style/Azenkivo.Type.BodySmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    tools:text="1.4 km dari lokasi Anda" />
+                    android:fontFamily="@font/jakarta_semibold"
+                    android:textColor="@color/accent_strong"
+                    tools:text="3 unit · Lihat semua" />
             </LinearLayout>
 
-            <!-- Status kategori aktif / jumlah titik -->
-            <LinearLayout
-                android:layout_width="wrap_content"
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progressResponder"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_danger"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="8dp">
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="@color/accent" />
 
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:background="@drawable/bg_circle"
-                    android:backgroundTint="@color/danger" />
+            <LinearLayout
+                android:id="@+id/layoutResponderState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="20dp"
+                android:visibility="gone">
 
                 <TextView
-                    android:id="@+id/tvBadgeLive"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvResponderState"
+                    style="@style/Azenkivo.Type.BodySmall"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:fontFamily="@font/jakarta_semibold"
-                    android:text="@string/track_sos_active"
-                    android:textColor="@color/danger_strong"
-                    android:textSize="12sp" />
+                    android:gravity="center"
+                    android:textAlignment="center"
+                    tools:text="Belum ada petugas aktif di wilayah ini." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCobaLagiMap"
+                    style="@style/Azenkivo.Button.Link"
+                    android:layout_width="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/action_retry"
+                    android:visibility="gone" />
             </LinearLayout>
-        </LinearLayout>
 
-        <!-- Judul daftar -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="24dp">
-
-            <TextView
-                style="@style/Azenkivo.Type.Title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
+            <!-- Daftar unit responder: nestedScrollingEnabled agar mulus bersama BottomSheet -->
+            <ListView
+                android:id="@+id/listResponder"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
                 android:layout_weight="1"
-                android:accessibilityHeading="true"
-                android:text="@string/track_list_title"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/tvJumlahUnit"
-                style="@style/Azenkivo.Type.BodySmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                tools:text="4 unit" />
+                android:clipToPadding="false"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="8dp"
+                android:listSelector="@android:color/transparent"
+                android:nestedScrollingEnabled="true"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="100dp"
+                android:scrollbarStyle="outsideOverlay" />
         </LinearLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-        <!-- Daftar unit responder -->
-        <ListView
-            android:id="@+id/listResponder"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="10dp"
-            android:listSelector="@android:color/transparent"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="12dp"
-            android:scrollbarStyle="outsideOverlay" />
+    <!-- Garis pemisah tipis di atas bar aksi bawah -->
+    <View
+        android:id="@+id/dividerBottom"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/stroke"
+        app:layout_constraintBottom_toTopOf="@+id/bottomActionBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
-        <!-- Bar aksi menempel di bawah -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/stroke" />
+    <!-- Bar aksi menempel rapi di bawah agar selalu siap ditekan -->
+    <LinearLayout
+        android:id="@+id/bottomActionBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="8dp">
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHubungiAmbulans"
+                style="@style/Azenkivo.Button.Primary"
+                android:layout_width="0dp"
+                android:layout_weight="1.5"
+                android:text="@string/track_call_ambulance"
+                android:textSize="14sp"
+                app:backgroundTint="@color/danger"
+                app:icon="@drawable/ic_call"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/white"
+                app:rippleColor="@color/danger_strong" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnHubungiAmbulans"
-                    style="@style/Azenkivo.Button.Primary"
-                    android:layout_width="0dp"
-                    android:layout_weight="1.5"
-                    android:text="@string/track_call_ambulance"
-                    android:textSize="14sp"
-                    app:backgroundTint="@color/danger"
-                    app:icon="@drawable/ic_call"
-                    app:iconGravity="textStart"
-                    app:iconPadding="8dp"
-                    app:iconSize="18dp"
-                    app:iconTint="@color/white"
-                    app:rippleColor="@color/danger_strong" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnBatalSos"
-                    style="@style/Azenkivo.Button.Secondary"
-                    android:layout_width="0dp"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:text="@string/track_cancel_sos"
-                    android:textSize="14sp" />
-            </LinearLayout>
-
-            <TextView
-                style="@style/Azenkivo.Type.BodySmall"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:text="Ketuk pin untuk detail · tahan peta untuk tambah laporan/posko"
-                android:textSize="11sp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBatalSos"
+                style="@style/Azenkivo.Button.Secondary"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@string/track_cancel_sos"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
+
+        <TextView
+            style="@style/Azenkivo.Type.BodySmall"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="@string/track_tip_peta"
+            android:textSize="12sp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -90,7 +90,7 @@ class SopBencanaFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.tvJudulDaftar.text = "Mitigasi Bencana"
+        binding.tvJudulDaftar.setText(R.string.pand_bencana_title)
         binding.tvJumlahSop.text = getString(R.string.pand_count, sopList.size)
 
         // Klik item -> buka SopDetailActivity (aksi ditentukan di Fragment, bukan di adapter)

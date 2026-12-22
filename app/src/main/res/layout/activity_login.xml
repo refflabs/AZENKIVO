@@ -6,7 +6,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     tools:context=".LoginActivity">
 
     <ScrollView
@@ -28,7 +27,7 @@
             android:paddingTop="16dp"
             android:paddingBottom="16dp">
 
-            <!-- Header brand: tanda logo navy + nama aplikasi -->
+            <!-- Header brand: logo + nama aplikasi -->
             <LinearLayout
                 android:id="@+id/layoutBrand"
                 android:layout_width="wrap_content"
@@ -44,8 +43,8 @@
 
                     <ImageView
                         android:id="@+id/ivLoginLogo"
-                        android:layout_width="22dp"
-                        android:layout_height="26dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:layout_gravity="center"
                         android:contentDescription="@string/login_logo_desc"
                         android:src="@drawable/ic_shield_logo" />
@@ -65,19 +64,11 @@
 
             <!-- Judul halaman -->
             <TextView
-                android:id="@+id/tvLoginOverline"
-                style="@style/Azenkivo.Type.Overline"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="48dp"
-                android:text="@string/login_overline" />
-
-            <TextView
                 android:id="@+id/tvLoginTitle"
                 style="@style/Azenkivo.Type.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="40dp"
                 android:accessibilityHeading="true"
                 android:text="@string/login_heading"
                 android:fontFamily="@font/jakarta_bold" />
@@ -91,7 +82,7 @@
                 android:text="@string/login_caption"
                 android:fontFamily="@font/jakarta_regular" />
 
-            <!-- Form dalam CardView: flat, sudut 16dp, garis halus #E2E8F0 -->
+            <!-- Form dalam CardView: flat, sudut 16dp, bergaris halus -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardLogin"
                 android:layout_width="match_parent"
@@ -119,17 +110,17 @@
                         android:layout_height="wrap_content"
                         android:hint="@string/login_label_username"
                         app:helperText="@string/login_helper_username"
-                        app:startIconDrawable="@drawable/ic_person">
+                        app:startIconDrawable="@drawable/ic_email">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etUsername"
                             style="@style/Azenkivo.Type.Input"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:autofillHints="username"
+                            android:autofillHints="emailAddress"
                             android:imeOptions="actionNext"
                             android:importantForAutofill="yes"
-                            android:inputType="text|textNoSuggestions"
+                            android:inputType="textEmailAddress"
                             android:maxLines="1"
                             android:minHeight="56dp" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -169,7 +160,7 @@
                         android:text="@string/login_forgot" />
 
                     <!-- Aksi -->
-                    <!-- Tombol utama: Deep Slate Navy solid -->
+                    <!-- Tombol utama: slate solid -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
                         style="@style/Azenkivo.Button.Primary"

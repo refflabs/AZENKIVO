@@ -6,7 +6,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     tools:context=".SopDetailActivity">
 
     <androidx.appcompat.widget.Toolbar
@@ -50,26 +49,26 @@
                 app:shapeAppearanceOverlay="@style/Azenkivo.Shape.Rounded16"
                 tools:src="@drawable/img_first_aid" />
 
-            <!-- Kategori -->
-            <TextView
-                android:id="@+id/tvKategori"
-                style="@style/Azenkivo.Type.Overline"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:textColor="@color/accent_strong"
-                tools:text="Pertolongan Pertama (P3K)" />
-
             <TextView
                 android:id="@+id/tvJudul"
                 style="@style/Azenkivo.Type.Headline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="24dp"
                 android:accessibilityHeading="true"
                 android:lineSpacingMultiplier="1.1"
                 android:textSize="26sp"
                 tools:text="Resusitasi Jantung Paru (CPR)" />
+
+            <!-- Kategori -->
+            <TextView
+                android:id="@+id/tvKategori"
+                style="@style/Azenkivo.Type.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/accent_strong"
+                tools:text="Pertolongan Pertama (P3K)" />
 
             <TextView
                 android:id="@+id/tvDeskripsi"

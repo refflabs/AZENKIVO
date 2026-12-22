@@ -19,10 +19,10 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="184dp"
-            app:cardBackgroundColor="@color/danger_tint"
-            app:cardCornerRadius="20dp"
+            app:cardBackgroundColor="@color/brand_tint"
+            app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/danger_halo"
+            app:strokeColor="@color/stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -30,51 +30,129 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingHorizontal="24dp">
 
-                <FrameLayout
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:background="@drawable/bg_sos_button">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:fontFamily="@font/jakarta_bold"
-                        android:letterSpacing="0.08"
-                        android:text="@string/home_sos"
-                        android:textColor="@color/white"
-                        android:textSize="22sp" />
-                </FrameLayout>
-
+                <!-- Contoh tombol SOS seperti di Beranda -->
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_sos_pill"
+                    android:fontFamily="@font/jakarta_bold"
+                    android:gravity="center"
+                    android:text="@string/home_sos_title"
+                    android:textColor="@color/white"
+                    android:textSize="18sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_badge_danger"
-                    android:fontFamily="@font/jakarta_semibold"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="4dp"
-                    android:text="112 · 119 · 113 · 115"
-                    android:textColor="@color/danger_strong"
-                    android:textSize="12sp" />
+                    android:layout_marginTop="20dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_operator"
+                            app:tint="@color/accent" />
+
+                        <TextView
+                            style="@style/Azenkivo.Type.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakarta_bold"
+                            android:text="@string/hotline_112"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_ambulans"
+                            app:tint="@color/accent" />
+
+                        <TextView
+                            style="@style/Azenkivo.Type.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakarta_bold"
+                            android:text="@string/hotline_119"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_damkar"
+                            app:tint="@color/accent" />
+
+                        <TextView
+                            style="@style/Azenkivo.Type.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakarta_bold"
+                            android:text="@string/hotline_113"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_pelampung"
+                            app:tint="@color/accent" />
+
+                        <TextView
+                            style="@style/Azenkivo.Type.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/jakarta_bold"
+                            android:text="@string/hotline_115"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            style="@style/Azenkivo.Type.Overline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/tut1_step"
-            android:textColor="@color/danger" />
 
         <TextView
             style="@style/Azenkivo.Type.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="24dp"
             android:text="@string/tut1_title"
             android:textSize="24sp" />
 
@@ -105,7 +183,7 @@
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_shield"
-                    app:tint="@color/danger" />
+                    app:tint="@color/brand" />
 
                 <TextView
                     style="@style/Azenkivo.Type.BodySmall"
@@ -128,8 +206,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_tracking"
-                    app:tint="@color/accent" />
+                    android:src="@drawable/ic_lokasi_saya"
+                    app:tint="@color/brand" />
 
                 <TextView
                     style="@style/Azenkivo.Type.BodySmall"

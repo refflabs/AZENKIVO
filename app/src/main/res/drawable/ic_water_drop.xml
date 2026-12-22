@@ -1,10 +1,11 @@
-<!-- Vector Asset: Material Icon "water_drop" -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Golongan darah. Sumber: Phosphor Icons (MIT) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@android:color/black"
-        android:pathData="M12,2c-5.33,4.55 -8,8.48 -8,11.8c0,4.98 3.8,8.2 8,8.2s8,-3.22 8,-8.2C20,10.48 17.33,6.55 12,2z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16.31,4.48 A23.83,23.83,0,0,0,12.43,0.89 A0.75,0.75,0,0,0,11.57,0.89 A23.83,23.83,0,0,0,7.69,4.48 C5.11,7.44,3.75,10.56,3.75,13.5 A8.25,8.25,0,0,0,20.25,13.5 C20.25,10.56,18.89,7.44,16.31,4.48 M17.24,14.38 A5.4,5.4,0,0,1,12.87,18.74 A0.84,0.84,0,0,1,12.75,18.75 A0.75,0.75,0,0,1,12.63,17.26 C14.18,17,15.5,15.68,15.76,14.12 A0.75,0.75,0,0,1,17.24,14.38 Z" />
 </vector>

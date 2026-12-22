@@ -19,17 +19,24 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <ImageView
-            android:id="@+id/imgFasilitas"
+        <FrameLayout
+            android:id="@+id/bannerFasilitas"
             android:layout_width="0dp"
-            android:layout_height="104dp"
-            android:background="@drawable/bg_image_placeholder"
-            android:contentDescription="@string/fas_image_desc"
-            android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
+            android:layout_height="96dp"
+            android:background="@color/brand_tint"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/imgFasilitas"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_tab_medis"
+                app:tint="@color/brand" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvJenisFasilitas"
@@ -44,7 +51,7 @@
             android:textSize="11sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/imgFasilitas"
+            app:layout_constraintTop_toBottomOf="@id/bannerFasilitas"
             tools:text="Rumah Sakit Umum" />
 
         <TextView

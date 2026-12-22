@@ -1,10 +1,11 @@
-<!-- Vector Asset: Material Icon "call" -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Telepon. Sumber: Phosphor Icons (MIT) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@android:color/black"
-        android:pathData="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21.74,16.41 A5.27,5.27,0,0,1,16.5,21 C9.06,21,3,14.94,3,7.5 A5.27,5.27,0,0,1,7.59,2.26 A1.5,1.5,0,0,1,9.14,3.15 L11.12,7.57 V7.59 A1.5,1.5,0,0,1,11.01,9 C10.99,9.03,10.97,9.05,10.95,9.07 L9,11.39 C9.7,12.81,11.19,14.29,12.64,15 L14.92,13.05 A0.75,0.75,0,0,1,14.99,13 A1.5,1.5,0,0,1,16.41,12.87 L16.43,12.88 L20.84,14.86 A1.5,1.5,0,0,1,21.74,16.41" />
 </vector>

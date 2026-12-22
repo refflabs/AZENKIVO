@@ -19,74 +19,117 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="184dp"
-            app:cardBackgroundColor="@color/accent_tint"
-            app:cardCornerRadius="20dp"
+            app:cardBackgroundColor="@color/brand_tint"
+            app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/stroke"
             app:strokeWidth="1dp">
 
-            <FrameLayout
+            <!-- Keterangan pin: sama dengan warna dan ikon di peta -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:alpha="0.55"
-                    android:importantForAccessibility="no"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/bg_map_simulasi" />
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:orientation="vertical">
 
                     <FrameLayout
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
                         android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/accent">
+                        android:backgroundTint="@color/danger">
 
                         <ImageView
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/ic_tracking"
+                            android:src="@drawable/ic_banjir"
                             app:tint="@color/white" />
                     </FrameLayout>
 
                     <TextView
+                        style="@style/Azenkivo.Type.Label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_chip_surface"
-                        android:fontFamily="@font/jakarta_semibold"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/track_gps"
-                        android:textColor="@color/ink"
-                        android:textSize="12sp" />
+                        android:text="@string/track_filter_laporan" />
                 </LinearLayout>
-            </FrameLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            style="@style/Azenkivo.Type.Overline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/tut2_step"
-            android:textColor="@color/accent_strong" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/posko">
+
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_posko"
+                            app:tint="@color/white" />
+                    </FrameLayout>
+
+                    <TextView
+                        style="@style/Azenkivo.Type.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/track_filter_posko" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/accent">
+
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_ambulans"
+                            app:tint="@color/white" />
+                    </FrameLayout>
+
+                    <TextView
+                        style="@style/Azenkivo.Type.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/track_filter_petugas" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             style="@style/Azenkivo.Type.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="24dp"
             android:text="@string/tut2_title"
             android:textSize="24sp" />
 
@@ -116,8 +159,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_tracking"
-                    app:tint="@color/accent" />
+                    android:src="@drawable/ic_ambulans"
+                    app:tint="@color/brand" />
 
                 <TextView
                     style="@style/Azenkivo.Type.BodySmall"
@@ -140,7 +183,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_shield"
+                    android:src="@drawable/ic_posko"
                     app:tint="@color/brand" />
 
                 <TextView
@@ -164,8 +207,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_call"
-                    app:tint="@color/danger" />
+                    android:src="@drawable/ic_laporan"
+                    app:tint="@color/brand" />
 
                 <TextView
                     style="@style/Azenkivo.Type.BodySmall"

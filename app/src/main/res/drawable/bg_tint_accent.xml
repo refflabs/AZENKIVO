@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Baris informasi: tint biru lembut, sudut 16dp -->
+<!-- Baris informasi: tint biru tua lembut, sudut 16dp -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#1A2563EB">
+    android:color="#1A12354E">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/accent_tint" />

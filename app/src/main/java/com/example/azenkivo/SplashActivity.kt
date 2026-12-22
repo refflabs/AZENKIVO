@@ -17,7 +17,6 @@ class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Inisialisasi ViewBinding
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

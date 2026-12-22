@@ -11,4 +11,7 @@ local.properties
 .kotlin
 .claude/
 CLAUDE.md
+Claude outputs/
+pengujian/hasil/
+anti-slop/
 

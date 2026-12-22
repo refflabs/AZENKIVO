@@ -11,6 +11,8 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.azenkivo.MainActivity
 import com.example.azenkivo.R
 import com.example.azenkivo.data.AppDatabase
@@ -52,9 +54,11 @@ class FragmentLaporan : Fragment() {
         )
         binding.rvLaporan.layoutManager = LinearLayoutManager(requireContext())
         binding.rvLaporan.adapter = adapter
+        (binding.rvLaporan.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
 
         binding.chipGroupTabel.setOnCheckedStateChangeListener { _, _ -> loadData() }
         binding.fabAddLaporan.setOnClickListener { openForm() }
+        binding.btnCobaLagiLaporan.setOnClickListener { loadData() }
     }
 
     override fun onResume() {
@@ -76,7 +80,16 @@ class FragmentLaporan : Fragment() {
     }
 
     private fun openForm(item: Any? = null) {
-        val intent = Intent(requireContext(), LaporanFormActivity::class.java)
+        val ctx = requireContext()
+        if (isPoskoMode && !RetrofitClient.isAuthenticated(ctx)) {
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.form_auth_required_title)
+                .setMessage(R.string.form_auth_required_posko_message)
+                .setPositiveButton(R.string.dialog_ok, null)
+                .show()
+            return
+        }
+        val intent = Intent(ctx, LaporanFormActivity::class.java)
             .putExtra("mode", if (isPoskoMode) "posko" else "laporan")
         when (item) {
             is Laporan -> intent
@@ -108,40 +121,67 @@ class FragmentLaporan : Fragment() {
 
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
             binding.progressLaporan.isVisible = true
+            binding.layoutLaporanState.isVisible = false
+            val userId = RetrofitClient.getUserId(ctx)
+            val isAuth = RetrofitClient.isAuthenticated(ctx)
             try {
                 val api = RetrofitClient.service
-                val list: List<Any> = if (poskoMode) {
-                    api.getPosko(filter = filter).items
+                val rows: List<LaporanAdapter.RowItem> = if (poskoMode) {
+                    api.getPosko(filter = filter).items.map {
+                        LaporanAdapter.RowItem(data = it, canModify = isAuth)
+                    }
                 } else {
                     val laporanItems = api.getLaporan(filter = filter).items
                     simpanCacheRoom(laporanItems)
-                    laporanItems
+                    laporanItems.map {
+                        LaporanAdapter.RowItem(
+                            data = it,
+                            canModify = userId.isNotBlank() && it.pembuat == userId
+                        )
+                    }
                 }
                 if (_binding == null || isPoskoMode != poskoMode) return@launch
-                adapter.updateData(list)
-                binding.tvEmptyLaporan.isVisible = list.isEmpty()
+                val firstVisible = (binding.rvLaporan.layoutManager as? LinearLayoutManager)
+                    ?.findFirstVisibleItemPosition() ?: RecyclerView.NO_POSITION
+                val shouldScrollTop = firstVisible == 0 || firstVisible == RecyclerView.NO_POSITION
+                adapter.updateData(rows) {
+                    if (_binding != null && shouldScrollTop && rows.isNotEmpty()) {
+                        binding.rvLaporan.scrollToPosition(0)
+                    }
+                }
+                binding.rvLaporan.isVisible = rows.isNotEmpty()
+                binding.tvEmptyLaporan.setText(R.string.laporan_empty_state)
+                binding.btnCobaLagiLaporan.isVisible = false
+                binding.layoutLaporanState.isVisible = rows.isEmpty()
             } catch (e: Exception) {
                 if (_binding == null) return@launch
                 if (!poskoMode) {
-                    // Fallback offline: baca cache Room Database (Modul P12)
                     val cached = AppDatabase.getInstance(ctx).laporanDao().getAll().map {
-                        Laporan(
-                            id = it.id.toString(),
-                            judul = it.judul,
-                            lokasi = it.lokasi,
-                            tingkatDarurat = it.tingkatDarurat,
-                            deskripsi = it.deskripsi
+                        LaporanAdapter.RowItem(
+                            data = Laporan(
+                                id = it.id.toString(),
+                                judul = it.judul,
+                                lokasi = it.lokasi,
+                                tingkatDarurat = it.tingkatDarurat,
+                                deskripsi = it.deskripsi
+                            ),
+                            canModify = false
                         )
                     }
                     if (cached.isNotEmpty()) {
                         adapter.updateData(cached)
-                        binding.tvEmptyLaporan.isVisible = false
-                        Toast.makeText(ctx, "Mode offline: menampilkan laporan tersimpan", Toast.LENGTH_SHORT).show()
+                        binding.rvLaporan.isVisible = true
+                        binding.layoutLaporanState.isVisible = false
+                        Toast.makeText(ctx, R.string.laporan_cached_toast, Toast.LENGTH_SHORT).show()
                         binding.progressLaporan.isVisible = false
                         return@launch
                     }
                 }
-                Toast.makeText(ctx, "Gagal memuat data, periksa koneksi internet", Toast.LENGTH_SHORT).show()
+                adapter.updateData(emptyList())
+                binding.rvLaporan.isVisible = false
+                binding.tvEmptyLaporan.setText(R.string.laporan_error_state)
+                binding.btnCobaLagiLaporan.isVisible = true
+                binding.layoutLaporanState.isVisible = true
             } finally {
                 if (_binding != null) binding.progressLaporan.isVisible = false
             }
@@ -185,6 +225,8 @@ class FragmentLaporan : Fragment() {
                         if (res.isSuccessful) {
                             Toast.makeText(requireContext(), "Data dihapus", Toast.LENGTH_SHORT).show()
                             loadData()
+                        } else if (res.code() in listOf(401, 403, 404)) {
+                            Toast.makeText(requireContext(), R.string.form_auth_required_error, Toast.LENGTH_LONG).show()
                         } else {
                             Toast.makeText(requireContext(), "Gagal menghapus data", Toast.LENGTH_SHORT).show()
                         }

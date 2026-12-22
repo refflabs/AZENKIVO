@@ -9,11 +9,11 @@
     android:background="@drawable/bg_splash_gradient"
     tools:context=".SplashActivity">
 
-    <!-- Logo perisai (ukuran sama dengan splash sistem) -->
+    <!-- Logo Selembayung (ukuran sama dengan splash sistem) -->
     <ImageView
         android:id="@+id/ivSplashLogo"
-        android:layout_width="80dp"
-        android:layout_height="96dp"
+        android:layout_width="104dp"
+        android:layout_height="104dp"
         android:contentDescription="@string/login_logo_desc"
         android:src="@drawable/ic_shield_logo"
         app:layout_constraintBottom_toTopOf="@+id/tvSplashTitle"
@@ -39,11 +39,10 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/ivSplashLogo" />
 
-    <!-- Loading: bola titik bernapas -->
-    <com.example.azenkivo.ui.custom.ThinkingOrbView
-        android:id="@+id/thinkingOrbs"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+    <com.example.azenkivo.ui.custom.SiagaRadarView
+        android:id="@+id/radarSplash"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:layout_marginBottom="64dp"
         android:importantForAccessibility="no"
         app:layout_constraintBottom_toBottomOf="parent"

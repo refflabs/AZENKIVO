@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tanda aplikasi kecil untuk ikon dialog: kotak navy sudut 12dp -->
+<!-- Tanda aplikasi kecil untuk ikon dialog: kotak slate sudut 12dp -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:width="40dp"
@@ -10,8 +10,8 @@
         </shape>
     </item>
     <item
-        android:width="22dp"
-        android:height="26dp"
+        android:width="28dp"
+        android:height="28dp"
         android:drawable="@drawable/ic_shield_logo"
         android:gravity="center" />
 </layer-list>

@@ -6,7 +6,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     tools:context=".DetailActivity">
 
     <androidx.appcompat.widget.Toolbar
@@ -53,19 +52,11 @@
                 app:shapeAppearanceOverlay="@style/Azenkivo.Shape.Rounded16" />
 
             <TextView
-                style="@style/Azenkivo.Type.Overline"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/dp_overline"
-                android:textColor="@color/accent_strong" />
-
-            <TextView
                 android:id="@+id/tvJudulProyek"
                 style="@style/Azenkivo.Type.Headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="24dp"
                 android:accessibilityHeading="true"
                 android:letterSpacing="0.02"
                 android:text="@string/app_name" />
@@ -429,6 +420,24 @@
                 android:layout_marginTop="8dp"
                 android:lineSpacingMultiplier="1.5"
                 android:text="@string/dp_tech_body" />
+
+            <!-- Kredit ikon dan peta: syarat lisensi CC BY 4.0 dan OpenStreetMap -->
+            <TextView
+                style="@style/Azenkivo.Type.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:accessibilityHeading="true"
+                android:text="@string/dp_kredit_title"
+                android:textSize="18sp" />
+
+            <TextView
+                style="@style/Azenkivo.Type.BodySmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.4"
+                android:text="@string/dp_kredit_body" />
 
             <!-- Kembali ke MainActivity -->
             <com.google.android.material.button.MaterialButton

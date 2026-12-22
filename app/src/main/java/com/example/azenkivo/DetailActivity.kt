@@ -11,10 +11,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.example.azenkivo.databinding.ActivityDetailBinding
 
-// Halaman Detail Proyek AZENKIVO
 class DetailActivity : AppCompatActivity() {
 
-    // ViewBinding
     private lateinit var binding: ActivityDetailBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,7 +35,6 @@ class DetailActivity : AppCompatActivity() {
             insets
         }
 
-        // Toolbar sebagai ActionBar dengan tombol back
         setSupportActionBar(binding.toolbar)
         supportActionBar?.apply {
             title = getString(R.string.detail_title)
@@ -45,11 +42,9 @@ class DetailActivity : AppCompatActivity() {
             setDisplayShowHomeEnabled(true)
         }
 
-        // Tombol "Kembali ke Beranda": tutup Detail
         binding.btnKembali.setOnClickListener { finish() }
     }
 
-    // Tombol back di Toolbar
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {

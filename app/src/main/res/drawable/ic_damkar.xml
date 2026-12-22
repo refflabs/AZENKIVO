@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Pemadam 113. Sumber: Phosphor Icons (MIT) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M23.95,10.97 L22.63,7.69 A1.49,1.49,0,0,0,21.24,6.75 H18 V6 A0.75,0.75,0,0,0,16.5,6 V12 H2.25 A0.75,0.75,0,0,0,1.5,12.75 V17.25 A1.5,1.5,0,0,0,3,18.75 H4.59 A3,3,0,0,0,10.41,18.75 H15.09 A3,3,0,0,0,20.91,18.75 H22.5 A1.5,1.5,0,0,0,24,17.25 V11.25 A0.74,0.74,0,0,0,23.95,10.97 M7.5,19.5 A1.5,1.5,0,1,1,9,18 A1.5,1.5,0,0,1,7.5,19.5 M18,19.5 A1.5,1.5,0,1,1,19.5,18 A1.5,1.5,0,0,1,18,19.5 M18,10.5 V8.25 H21.24 L22.14,10.5 Z M2.25,9 A0.75,0.75,0,0,0,2.25,10.5 H14.25 A0.75,0.75,0,0,0,14.25,9 H12.75 V6.75 H14.25 A0.75,0.75,0,0,0,14.25,5.25 H2.25 A0.75,0.75,0,0,0,2.25,6.75 H3.75 V9 Z M9,6.75 H11.25 V9 H9 Z M5.25,6.75 H7.5 V9 H5.25 Z" />
+</vector>

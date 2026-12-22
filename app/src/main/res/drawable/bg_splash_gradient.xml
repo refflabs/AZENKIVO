@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Latar splash Guardian Shield: Deep Slate Navy datar -->
+<!-- Latar splash AZENKIVO: slate datar -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/brand" />

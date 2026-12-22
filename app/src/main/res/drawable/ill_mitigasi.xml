@@ -13,12 +13,12 @@
 
     <!-- Lingkaran lembut di belakang -->
     <path
-        android:fillColor="#DBEAFE"
+        android:fillColor="#CBD7DE"
         android:pathData="M180,96m-78,0a78,78 0,1 1,156 0a78,78 0,1 1,-156 0" />
 
     <!-- Tanah -->
     <path
-        android:fillColor="#BFDBFE"
+        android:fillColor="#B4C4CD"
         android:pathData="M0,160h360v40h-360z" />
 
     <!-- Gelombang / guncangan -->
@@ -42,14 +42,8 @@
         android:fillColor="@color/brand_tint"
         android:pathData="M164,160v-34h32v34z" />
 
-    <!-- Perisai -->
+    <!-- Jendela -->
     <path
-        android:fillColor="@color/brand"
-        android:pathData="M180,96l-18,7v11c0,11 8,20 18,23 10,-3 18,-12 18,-23v-11z" />
-    <path
-        android:pathData="M172,116l6,6 11,-12"
-        android:strokeWidth="3.5"
-        android:strokeColor="@color/white"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="@color/accent_tint"
+        android:pathData="M170,98h20v16h-20z" />
 </vector>

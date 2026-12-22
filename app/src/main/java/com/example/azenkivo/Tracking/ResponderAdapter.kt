@@ -3,13 +3,13 @@ package com.example.azenkivo.Tracking
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.bumptech.glide.Glide
 import com.example.azenkivo.R
 import com.example.azenkivo.databinding.ItemResponderBinding
@@ -18,9 +18,16 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 // Custom Adapter: ResponderModel -> item_responder.xml
 class ResponderAdapter(
     context: Context,
-    private val responders: List<ResponderModel>,
+    private val responders: MutableList<ResponderModel>,
     private val onSelectUnit: ((ResponderModel) -> Unit)? = null
 ) : ArrayAdapter<ResponderModel>(context, 0, responders) {
+
+    fun updateData(newItems: List<ResponderModel>) {
+        if (responders == newItems) return
+        responders.clear()
+        responders.addAll(newItems)
+        notifyDataSetChanged()
+    }
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val binding = if (convertView != null) {
@@ -86,7 +93,7 @@ class ResponderAdapter(
 
     private fun bukaDialer(nomor: String) {
         val intent = Intent(Intent.ACTION_DIAL)
-        intent.data = Uri.parse("tel:$nomor")
+        intent.data = "tel:$nomor".toUri()
         context.startActivity(intent)
     }
 

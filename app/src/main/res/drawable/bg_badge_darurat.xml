@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Badge status "SOS aktif": merah tint, pill -->
+<!-- Badge tingkat Darurat: merah lembut, sudut 8dp -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/danger_tint" />
-    <corners android:radius="999dp" />
+    <corners android:radius="8dp" />
 </shape>

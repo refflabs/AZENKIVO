@@ -1,11 +1,11 @@
-<!-- Vector Asset: Material Icon "notifications" -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Notifikasi. Sumber: Phosphor Icons (MIT) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:tint="@color/brand"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.89,2 2,2zM18,16v-5c0,-3.07 -1.64,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20.79,16.49 C20.27,15.6,19.5,13.06,19.5,9.75 A7.5,7.5,0,1,0,4.5,9.75 C4.5,13.06,3.73,15.6,3.21,16.49 A1.5,1.5,0,0,0,4.5,18.75 H8.33 A3.75,3.75,0,0,0,15.67,18.75 H19.5 A1.5,1.5,0,0,0,20.79,16.49 M12,20.25 A2.25,2.25,0,0,1,9.88,18.75 H14.12 A2.25,2.25,0,0,1,12,20.25 M4.5,17.25 C5.22,16.01,6,13.13,6,9.75 A6,6,0,1,1,18,9.75 C18,13.13,18.78,16.01,19.5,17.25 Z" />
 </vector>

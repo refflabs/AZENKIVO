@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Email. Sumber: Phosphor Icons (MIT) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21,4.5 H3 A0.75,0.75,0,0,0,2.25,5.25 V18 A1.5,1.5,0,0,0,3.75,19.5 H20.25 A1.5,1.5,0,0,0,21.75,18 V5.25 A0.75,0.75,0,0,0,21,4.5 M19.07,6 L12,12.48 L4.93,6 Z M20.25,18 H3.75 V6.96 L11.49,14.05 A0.75,0.75,0,0,0,12.51,14.05 L20.25,6.96 Z" />
+</vector>

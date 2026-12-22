@@ -1,10 +1,11 @@
-<!-- Vector Asset: Material Icon "edit" -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Ubah. Sumber: Phosphor Icons (MIT) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@android:color/black"
-        android:pathData="M3,17.25V21h3.75L17.81,9.94l-3.75,-3.75L3,17.25zM20.71,7.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.34,-2.34c-0.39,-0.39 -1.02,-0.39 -1.41,0l-1.83,1.83 3.75,3.75 1.83,-1.83z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21.31,6.88 L17.12,2.69 A1.5,1.5,0,0,0,15,2.69 L3.44,14.25 A1.49,1.49,0,0,0,3,15.31 V19.5 A1.5,1.5,0,0,0,4.5,21 H8.69 A1.49,1.49,0,0,0,9.75,20.56 L21.31,9 A1.5,1.5,0,0,0,21.31,6.88 M8.69,19.5 H4.5 V15.31 L12.75,7.06 L16.94,11.25 Z M18,10.19 L13.81,6 L16.06,3.75 L20.25,7.94 Z" />
 </vector>

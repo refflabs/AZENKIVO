@@ -1,7 +1,6 @@
 package com.example.azenkivo
 
 import android.content.Intent
-import android.net.Uri
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
@@ -12,22 +11,25 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.azenkivo.Home.HomeFragment
 import com.example.azenkivo.Laporan.FragmentLaporan
 import com.example.azenkivo.Panduan.PanduanFragment
 import com.example.azenkivo.Profile.ProfileFragment
 import com.example.azenkivo.Tracking.TrackingFragment
+import com.example.azenkivo.data.api.RetrofitClient
 import com.example.azenkivo.databinding.ActivityMainBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
-// Halaman utama setelah login
 class MainActivity : AppCompatActivity() {
 
-    // ViewBinding
     private lateinit var binding: ActivityMainBinding
 
     // Fokus koordinat sementara ketika pengguna memilih laporan/posko atau mengirim SOS
@@ -160,7 +162,7 @@ class MainActivity : AppCompatActivity() {
         // Ambil angka saja dari isian, contoh "Ibu - 0812 3456 7890" -> "081234567890"
         val nomor = kontak?.filter { it.isDigit() } ?: ""
         if (nomor.length >= 6) {
-            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$nomor")))
+            startActivity(Intent(Intent.ACTION_DIAL, "tel:$nomor".toUri()))
         } else {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.kontak_kosong_judul)
@@ -175,20 +177,91 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showNotifikasiDialog() {
-        // Data notifikasi dummy
-        val daftarNotifikasi = arrayOf(
-            "Peringatan Gempa M 5.2 - 12 km barat laut",
-            "Cuaca ekstrem: hujan lebat sore ini",
-            "Latihan evakuasi gedung hari Jumat 09.00"
-        )
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Notifikasi")
-            .setItems(daftarNotifikasi, null)
-            .setPositiveButton("Tutup") { dialog, _ -> dialog.dismiss() }
+        val pref = getSharedPreferences("user_pref", MODE_PRIVATE)
+        if (!pref.getBoolean("notif_siaga", true)) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Peringatan Darurat")
+                .setMessage("Ringkasan peringatan darurat sedang dinonaktifkan di Profil.")
+                .setPositiveButton("Buka Profil") { dialog, _ ->
+                    dialog.dismiss()
+                    bukaTab(R.id.profil)
+                }
+                .setNeutralButton("Info BMKG") { dialog, _ ->
+                    dialog.dismiss()
+                    startActivity(Intent(this, WebViewActivity::class.java))
+                }
+                .setNegativeButton("Tutup", null)
+                .show()
+            return
+        }
+
+        val tenantName = RetrofitClient.getTenantName(this)
+        val filter = RetrofitClient.tenantFilter(this)
+        val loadingDialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Peringatan Terbaru")
+            .setMessage("Memuat laporan darurat di $tenantName...")
+            .setNegativeButton("Batal", null)
             .show()
+
+        lifecycleScope.launch {
+            try {
+                val items = RetrofitClient.service
+                    .getLaporan(filter = filter, perPage = 5)
+                    .items
+                if (isFinishing || isDestroyed) return@launch
+                loadingDialog.dismiss()
+
+                if (items.isEmpty()) {
+                    MaterialAlertDialogBuilder(this@MainActivity)
+                        .setTitle("Peringatan Terbaru")
+                        .setMessage("Belum ada laporan darurat aktif di $tenantName.")
+                        .setPositiveButton("Info BMKG") { d, _ ->
+                            d.dismiss()
+                            startActivity(Intent(this@MainActivity, WebViewActivity::class.java))
+                        }
+                        .setNegativeButton("Tutup", null)
+                        .show()
+                } else {
+                    val labels = items.map { "${it.tingkatDarurat} · ${it.judul} (${it.lokasi})" }
+                        .toTypedArray()
+                    MaterialAlertDialogBuilder(this@MainActivity)
+                        .setTitle("Peringatan Terbaru ($tenantName)")
+                        .setItems(labels) { d, idx ->
+                            d.dismiss()
+                            val chosen = items[idx]
+                            if (chosen.latitude != 0.0 || chosen.longitude != 0.0) {
+                                bukaPetaDiLokasi(chosen.latitude, chosen.longitude, chosen.judul)
+                            } else {
+                                bukaTab(R.id.laporan)
+                            }
+                        }
+                        .setNeutralButton("Info BMKG") { d, _ ->
+                            d.dismiss()
+                            startActivity(Intent(this@MainActivity, WebViewActivity::class.java))
+                        }
+                        .setPositiveButton("Tutup", null)
+                        .show()
+                }
+            } catch (e: Exception) {
+                if (isFinishing || isDestroyed) return@launch
+                loadingDialog.dismiss()
+                MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle("Peringatan Terbaru")
+                    .setMessage("Gagal memuat laporan darurat terbaru. Periksa koneksi internet Anda.")
+                    .setPositiveButton("Coba lagi") { d, _ ->
+                        d.dismiss()
+                        showNotifikasiDialog()
+                    }
+                    .setNeutralButton("Info BMKG") { d, _ ->
+                        d.dismiss()
+                        startActivity(Intent(this@MainActivity, WebViewActivity::class.java))
+                    }
+                    .setNegativeButton("Tutup", null)
+                    .show()
+            }
+        }
     }
 
-    // Syarat tugas: AlertDialog Logout di MainActivity
     fun showLogoutDialog() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.dialog_logout_title))
@@ -198,10 +271,10 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(getString(R.string.dialog_logout_yes)) { dialog, _ ->
                 val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
                 val tutorialSeen = sharedPref.getBoolean("tutorial_seen", false)
-                val editor = sharedPref.edit()
-                editor.clear()
-                editor.putBoolean("tutorial_seen", tutorialSeen) // tutorial tidak muncul lagi
-                editor.apply()
+                sharedPref.edit {
+                    clear()
+                    putBoolean("tutorial_seen", tutorialSeen) // tutorial tidak muncul lagi
+                }
                 dialog.dismiss()
 
                 Toast.makeText(this, R.string.main_logout_toast, Toast.LENGTH_SHORT).show()

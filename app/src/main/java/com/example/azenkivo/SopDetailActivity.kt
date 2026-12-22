@@ -2,20 +2,20 @@ package com.example.azenkivo
 
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.example.azenkivo.databinding.ActivitySopDetailBinding
 import com.example.azenkivo.databinding.ItemLangkahBinding
+import java.util.Locale
 
-// Halaman Detail SOP
 class SopDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySopDetailBinding
@@ -28,7 +28,6 @@ class SopDetailActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
 
-        // Inisialisasi ViewBinding
         binding = ActivitySopDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -40,7 +39,6 @@ class SopDetailActivity : AppCompatActivity() {
             insets
         }
 
-        // Ambil data dari Intent
         val judul = intent.getStringExtra("EXTRA_JUDUL") ?: "Resusitasi Jantung Paru (CPR)"
         val deskripsi = intent.getStringExtra("EXTRA_DESKRIPSI") ?: "Penanganan henti napas & henti jantung"
         val kategori = intent.getStringExtra("EXTRA_KATEGORI") ?: "Pertolongan Pertama (P3K)"
@@ -49,7 +47,6 @@ class SopDetailActivity : AppCompatActivity() {
         val langkahJudul = intent.getStringArrayExtra("EXTRA_LANGKAH_JUDUL") ?: arrayOf()
         val langkahIsi = intent.getStringArrayExtra("EXTRA_LANGKAH_ISI") ?: arrayOf()
 
-        // Setup Toolbar sebagai ActionBar dengan tombol back
         setSupportActionBar(binding.toolbar)
         supportActionBar?.apply {
             title = getString(R.string.det_toolbar)
@@ -66,29 +63,25 @@ class SopDetailActivity : AppCompatActivity() {
         binding.imgHeader.setImageResource(headerRes)
         binding.imgHeader.contentDescription = getString(R.string.det_header_desc, judul)
 
-        // Isi bagian judul
         binding.tvKategori.text = kategori
         binding.tvJudul.text = judul
         binding.tvDeskripsi.text = deskripsi
         binding.tvBadge.text = badge
 
-        // Isi 4 langkah timeline
         val total = 4
         isiLangkah(binding.step1, 1, total, langkahJudul, langkahIsi)
         isiLangkah(binding.step2, 2, total, langkahJudul, langkahIsi)
         isiLangkah(binding.step3, 3, total, langkahJudul, langkahIsi)
         isiLangkah(binding.step4, 4, total, langkahJudul, langkahIsi)
 
-        // Tombol panggil nomor darurat sesuai SOP
         binding.btnPanggil.text = getString(R.string.det_call, nomor)
         binding.btnPanggil.setOnClickListener {
             val intent = Intent(Intent.ACTION_DIAL)
-            intent.data = Uri.parse("tel:$nomor")
+            intent.data = "tel:$nomor".toUri()
             startActivity(intent)
         }
     }
 
-    // Mengisi satu langkah timeline
     private fun isiLangkah(
         step: ItemLangkahBinding,
         nomor: Int,
@@ -98,7 +91,7 @@ class SopDetailActivity : AppCompatActivity() {
     ) {
         val teksJudul = judul.getOrNull(nomor - 1) ?: "-"
         val teksIsi = isi.getOrNull(nomor - 1) ?: "-"
-        step.tvNomorLangkah.text = nomor.toString()
+        step.tvNomorLangkah.text = String.format(Locale.getDefault(), "%d", nomor)
         step.tvLangkahJudul.text = teksJudul
         step.tvLangkahIsi.text = teksIsi
         // Langkah terakhir tidak butuh garis penghubung
@@ -107,7 +100,6 @@ class SopDetailActivity : AppCompatActivity() {
         step.root.contentDescription = getString(R.string.det_step_desc, nomor, total, teksJudul, teksIsi)
     }
 
-    // Tombol back di Toolbar
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {

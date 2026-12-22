@@ -4,26 +4,24 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
-import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -32,63 +30,60 @@ import com.example.azenkivo.Laporan.LaporanFormActivity
 import com.example.azenkivo.MainActivity
 import com.example.azenkivo.R
 import com.example.azenkivo.data.api.RetrofitClient
+import com.example.azenkivo.data.location.LiveLocationHelper
 import com.example.azenkivo.data.model.Laporan
 import com.example.azenkivo.data.model.LiveResponder
 import com.example.azenkivo.data.model.Posko
 import com.example.azenkivo.databinding.FragmentTrackingBinding
+import com.example.azenkivo.ui.PetaHelper
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
-import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
-import java.io.File
+import org.osmdroid.views.overlay.Polygon
 import java.util.Locale
 import kotlin.math.roundToInt
 
-// Live Tracking Map (OpenStreetMap osmdroid + GPS + Filter Kategori VPS PocketBase)
+// Live Tracking Map (OpenStreetMap + Fused GPS Live + BottomSheet Geser + Filter Kategori)
 class TrackingFragment : Fragment() {
 
     private var _binding: FragmentTrackingBinding? = null
     private val binding get() = _binding!!
 
-    // Lokasi user saat ini (default Pekanbaru jika GPS emulator belum diatur)
+    private var sheetBehavior: BottomSheetBehavior<LinearLayout>? = null
+    private var responderAdapter: ResponderAdapter? = null
+
+    // Lokasi user live (diisi oleh FusedLocationProviderClient; default Pekanbaru hanya sebelum fix pertama)
     private var userLat: Double = DEFAULT_LAT
     private var userLng: Double = DEFAULT_LNG
+    private var userAccuracyM: Float = 0f
     private var hasRealGps: Boolean = false
-    private var initialCentered: Boolean = false
+    private var followUser: Boolean = true
+    private var zoomedToRealGps: Boolean = false
+    private var askedPermissionOnce: Boolean = false
+    private var stopLiveLocation: (() -> Unit)? = null
 
-    // Data live dari server VPS
     private var laporanList: List<Laporan> = emptyList()
     private var poskoList: List<Posko> = emptyList()
     private var responderRawList: List<LiveResponder> = emptyList()
-
-    private var locationManager: LocationManager? = null
-    private val locationListener = LocationListener { loc ->
-        userLat = loc.latitude
-        userLng = loc.longitude
-        hasRealGps = true
-        perbaruiTampilanGps()
-        if (!initialCentered && _binding != null) {
-            binding.mapView.controller.animateTo(GeoPoint(userLat, userLng))
-            initialCentered = true
-        }
-        renderPetaDanDaftar()
-    }
+    private var currentResponderCount: Int = 0
+    private var hasFetchedOnce: Boolean = false
+    private var lastFetchFailed: Boolean = false
 
     private val mintaIzinLokasi = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { hasil ->
         if (hasil.values.any { it }) {
             mulaiTrackingGps()
-            Toast.makeText(requireContext(), "GPS aktif — melacak posisi Anda", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "GPS aktif, peta mengikuti lokasi Anda", Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(requireContext(), "Izin lokasi ditolak, memakai titik default Pekanbaru", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Izin lokasi diperlukan agar titik peta sesuai posisi Anda", Toast.LENGTH_LONG).show()
         }
         perbaruiTampilanGps()
     }
@@ -97,20 +92,13 @@ class TrackingFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        // Konfigurasi cache osmdroid di internal cacheDir agar tidak perlu izin storage (Android 10+)
-        val ctx = requireContext().applicationContext
-        val cacheBase = File(ctx.cacheDir, "osmdroid")
-        val tileCache = File(cacheBase, "tiles")
-        Configuration.getInstance().apply {
-            userAgentValue = "AZENKIVO/1.0 (https://azenkivo.kasihnama.my.id)"
-            osmdroidBasePath = cacheBase
-            osmdroidTileCache = tileCache
-        }
-
+        // osmdroid harus disiapkan sebelum layout yang berisi MapView dibuat
+        PetaHelper.siapkanKonfigurasi(requireContext())
         _binding = FragmentTrackingBinding.inflate(inflater, container, false)
         return binding.root
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -118,57 +106,109 @@ class TrackingFragment : Fragment() {
         (requireActivity() as AppCompatActivity).supportActionBar?.title = getString(R.string.track_title)
         perbaruiSubtitleHeader()
 
+        siapkanBottomSheet()
         siapkanPeta()
-        mulaiTrackingGps()
 
-        // Filter kategori marker di peta (Semua / Laporan Darurat / Posko Evakuasi / Responder)
+        responderAdapter = ResponderAdapter(requireContext(), mutableListOf()) { selected ->
+            if (selected.latitude != 0.0 || selected.longitude != 0.0) {
+                followUser = false
+                sheetBehavior?.state = BottomSheetBehavior.STATE_COLLAPSED
+                binding.mapView.controller.setZoom(15.5)
+                binding.mapView.controller.animateTo(GeoPoint(selected.latitude, selected.longitude))
+            }
+        }
+        binding.listResponder.adapter = responderAdapter
+
+        // Saat pengguna menggeser peta secara manual, jeda auto-follow sampai tombol GPS diketuk lagi
+        binding.mapView.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_MOVE) {
+                followUser = false
+            }
+            false
+        }
+
+        // Minta izin lokasi otomatis jika belum diberikan agar posisi langsung live
+        if (!LiveLocationHelper.hasLocationPermission(requireContext()) && !askedPermissionOnce) {
+            askedPermissionOnce = true
+            mintaIzinLokasi.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        } else {
+            mulaiTrackingGps()
+        }
+
         binding.chipGroupMapFilter.setOnCheckedStateChangeListener { _, _ ->
             renderPetaDanDaftar()
         }
 
-        // Ketuk chip GPS -> minta izin atau pusatkan peta ke posisi user
+        // Ketuk chip GPS -> minta izin, buka pengaturan lokasi bila mati, atau pusatkan & kunci auto-follow
         binding.chipGps.setOnClickListener {
-            if (!punyaIzinLokasi()) {
-                mintaIzinLokasi.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
+            val ctx = requireContext()
+            when {
+                !LiveLocationHelper.hasLocationPermission(ctx) -> {
+                    mintaIzinLokasi.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        )
                     )
-                )
-            } else {
-                binding.mapView.controller.animateTo(GeoPoint(userLat, userLng))
-                binding.mapView.controller.setZoom(14.5)
-                Toast.makeText(requireContext(), "Peta dipusatkan ke lokasi Anda", Toast.LENGTH_SHORT).show()
+                }
+                !LiveLocationHelper.isLocationEnabled(ctx) -> {
+                    Toast.makeText(ctx, "Aktifkan Layanan Lokasi (GPS) di pengaturan HP", Toast.LENGTH_LONG).show()
+                    startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                }
+                else -> {
+                    followUser = true
+                    if (hasRealGps) {
+                        binding.mapView.controller.setZoom(16.0)
+                        binding.mapView.controller.animateTo(GeoPoint(userLat, userLng))
+                        Toast.makeText(ctx, "Mengikuti lokasi Anda secara langsung", Toast.LENGTH_SHORT).show()
+                    } else {
+                        mulaiTrackingGps()
+                        Toast.makeText(ctx, "Memperbarui sinyal GPS Anda...", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
 
-        // Ketuk chip Live VPS -> sync instan dari server VPS
         binding.chipSync.setOnClickListener {
             viewLifecycleOwner.lifecycleScope.launch {
                 tarikDataLiveDariVps(tampilkanToast = true)
             }
         }
-
-        // Hubungi Ambulans -> buka aplikasi telepon nomor 119
-        binding.btnHubungiAmbulans.setOnClickListener {
-            bukaDialer("119")
+        binding.btnCobaLagiMap.setOnClickListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                tarikDataLiveDariVps(tampilkanToast = true)
+            }
         }
 
-        // Batal SOS -> konfirmasi, lalu kembali ke Beranda
+        binding.btnHubungiAmbulans.setOnClickListener { bukaDialer("119") }
+        perbaruiTombolBatalSos()
+
         binding.btnBatalSos.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
+            val ctx = requireContext()
+            val pref = ctx.getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+            val sosId = pref.getString("active_sos_id", null)
+            if (sosId.isNullOrBlank()) {
+                perbaruiTombolBatalSos()
+                return@setOnClickListener
+            }
+
+            MaterialAlertDialogBuilder(ctx)
                 .setTitle(R.string.track_dialog_cancel_title)
                 .setMessage(R.string.track_dialog_cancel_message)
                 .setPositiveButton(R.string.track_dialog_cancel_yes) { dialog, _ ->
                     dialog.dismiss()
-                    Toast.makeText(requireContext(), R.string.track_cancelled, Toast.LENGTH_SHORT).show()
-                    (requireActivity() as MainActivity).bukaTab(R.id.beranda)
+                    batalkanSosDiServer(sosId)
                 }
                 .setNegativeButton(R.string.track_dialog_cancel_no) { dialog, _ -> dialog.dismiss() }
                 .show()
         }
 
-        // Polling otomatis setiap 8 detik selama halaman aktif (Live Tracking)
+        // Polling otomatis setiap 8 detik selama halaman aktif
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (isActive) {
@@ -179,16 +219,46 @@ class TrackingFragment : Fragment() {
         }
     }
 
+    private fun siapkanBottomSheet() {
+        val behavior = BottomSheetBehavior.from(binding.sheet)
+        behavior.state = BottomSheetBehavior.STATE_COLLAPSED
+        sheetBehavior = behavior
+
+        val toggleSheet = View.OnClickListener {
+            behavior.state = if (behavior.state == BottomSheetBehavior.STATE_EXPANDED) {
+                BottomSheetBehavior.STATE_COLLAPSED
+            } else {
+                BottomSheetBehavior.STATE_EXPANDED
+            }
+        }
+        binding.sheetHandleArea.setOnClickListener(toggleSheet)
+        binding.rowListHeader.setOnClickListener(toggleSheet)
+
+        behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+            override fun onStateChanged(bottomSheet: View, newState: Int) {
+                perbaruiLabelHeaderDaftar()
+            }
+
+            override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
+        })
+    }
+
+    private fun perbaruiLabelHeaderDaftar() {
+        val b = _binding ?: return
+        val expanded = sheetBehavior?.state == BottomSheetBehavior.STATE_EXPANDED
+        val aksi = getString(if (expanded) R.string.track_list_close else R.string.track_list_open)
+        b.tvJumlahUnit.text = if (currentResponderCount > 0) {
+            getString(R.string.track_list_action_count, aksi, currentResponderCount)
+        } else {
+            getString(R.string.track_list_count, 0)
+        }
+    }
+
     private fun siapkanPeta() {
-        val osmTileSource = XYTileSource(
-            "OpenStreetMapAzenkivo",
-            0, 19, 256, ".png",
-            arrayOf("https://tile.openstreetmap.org/")
-        )
+        PetaHelper.pasangGaya(binding.mapView)
         binding.mapView.apply {
-            setTileSource(osmTileSource)
             setMultiTouchControls(true)
-            controller.setZoom(13.0)
+            controller.setZoom(13.5)
             controller.setCenter(GeoPoint(userLat, userLng))
         }
 
@@ -196,9 +266,9 @@ class TrackingFragment : Fragment() {
         val mainAct = activity as? MainActivity
         mainAct?.pendingMapFocus?.let { (lat, lng, label) ->
             if (lat != 0.0 || lng != 0.0) {
-                binding.mapView.controller.setZoom(15.0)
+                followUser = false
+                binding.mapView.controller.setZoom(15.5)
                 binding.mapView.controller.animateTo(GeoPoint(lat, lng))
-                initialCentered = true
                 Toast.makeText(requireContext(), "Fokus peta: $label", Toast.LENGTH_SHORT).show()
             }
             mainAct.pendingMapFocus = null
@@ -210,13 +280,61 @@ class TrackingFragment : Fragment() {
         val tenantName = RetrofitClient.getTenantName(ctx)
         val totalPin = laporanList.size + poskoList.size + responderRawList.size
         (activity as? AppCompatActivity)?.supportActionBar?.subtitle =
-            "$tenantName · $totalPin titik live"
+            "$totalPin titik aktif di $tenantName"
+    }
+
+    private fun perbaruiTombolBatalSos() {
+        val b = _binding ?: return
+        val ctx = context ?: return
+        val activeSosId = ctx.getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+            .getString("active_sos_id", null)
+        b.btnBatalSos.isVisible = !activeSosId.isNullOrBlank()
+    }
+
+    private fun batalkanSosDiServer(sosId: String) {
+        val ctx = context ?: return
+        binding.btnBatalSos.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            var berhasil = false
+            for (attempt in 0..1) {
+                val res = runCatching { RetrofitClient.service.deleteLaporan(sosId) }.getOrNull()
+                if (res != null && (res.isSuccessful || res.code() == 404)) {
+                    berhasil = true
+                    break
+                }
+                if (res != null && res.code() in 400..499) {
+                    break
+                }
+                if (attempt == 0) delay(3_000)
+            }
+            if (_binding == null) return@launch
+            binding.btnBatalSos.isEnabled = true
+            if (berhasil) {
+                ctx.getSharedPreferences("user_pref", Context.MODE_PRIVATE).edit {
+                    remove("active_sos_id")
+                    remove(RetrofitClient.KEY_SOS_CANCEL_CODE)
+                }
+                perbaruiTombolBatalSos()
+                Toast.makeText(ctx, R.string.track_cancelled, Toast.LENGTH_SHORT).show()
+                tarikDataLiveDariVps(tampilkanToast = false)
+            } else {
+                Toast.makeText(ctx, R.string.track_cancel_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private suspend fun tarikDataLiveDariVps(tampilkanToast: Boolean) {
         val ctx = context ?: return
         val filter = RetrofitClient.tenantFilter(ctx)
-        if (_binding != null) binding.tvSyncStatus.text = "Memuat..."
+        if (_binding != null) {
+            binding.tvSyncStatus.setText(R.string.track_sync_loading)
+            if (!hasFetchedOnce) {
+                binding.progressResponder.isVisible = true
+                binding.layoutResponderState.isVisible = true
+                binding.tvResponderState.setText(R.string.track_loading_state)
+                binding.btnCobaLagiMap.isVisible = false
+            }
+        }
 
         try {
             val api = RetrofitClient.service
@@ -227,10 +345,13 @@ class TrackingFragment : Fragment() {
             laporanList = laporanDef.await()
             poskoList = poskoDef.await()
             responderRawList = respDef.await()
+            hasFetchedOnce = true
+            lastFetchFailed = false
 
             if (_binding == null) return
+            binding.progressResponder.isVisible = false
             binding.dotSync.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_online))
-            binding.tvSyncStatus.text = "Terhubung"
+            binding.tvSyncStatus.setText(R.string.track_sync_connected)
             perbaruiSubtitleHeader()
             renderPetaDanDaftar()
             if (tampilkanToast) {
@@ -238,13 +359,15 @@ class TrackingFragment : Fragment() {
             }
         } catch (e: Exception) {
             if (_binding == null) return
+            lastFetchFailed = true
+            binding.progressResponder.isVisible = false
             binding.dotSync.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_patrol))
-            binding.tvSyncStatus.text = "Terputus"
+            binding.tvSyncStatus.setText(R.string.track_sync_disconnected)
             if (responderRawList.isEmpty()) {
                 renderPetaDanDaftar()
             }
             if (tampilkanToast) {
-                Toast.makeText(ctx, "Gagal memperbarui peta, periksa koneksi internet", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "Gagal memperbarui peta, periksa koneksi internet Anda", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -258,7 +381,6 @@ class TrackingFragment : Fragment() {
         val showPosko = checkedId == R.id.chipMapSemua || checkedId == R.id.chipMapPosko
         val showResponder = checkedId == R.id.chipMapSemua || checkedId == R.id.chipMapResponder
 
-        // Bersihkan overlay lama lalu pasang listener tahan-peta + semua marker kategori aktif
         b.mapView.overlays.clear()
         b.mapView.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean = false
@@ -268,28 +390,41 @@ class TrackingFragment : Fragment() {
             }
         }))
 
-        // 1. Pin lokasi pengguna (GPS Live)
+        val userPoint = GeoPoint(userLat, userLng)
+        if (hasRealGps && userAccuracyM > 5f) {
+            val accuracyCircle = Polygon(b.mapView).apply {
+                points = Polygon.pointsAsCircle(userPoint, userAccuracyM.coerceAtMost(250f).toDouble())
+                val biru = ContextCompat.getColor(ctx, R.color.accent)
+                fillPaint.color = ColorUtils.setAlphaComponent(biru, 30)
+                outlinePaint.color = ColorUtils.setAlphaComponent(biru, 110)
+                outlinePaint.strokeWidth = 2f
+            }
+            b.mapView.overlays.add(accuracyCircle)
+        }
+
         val userMarker = Marker(b.mapView).apply {
-            position = GeoPoint(userLat, userLng)
+            position = userPoint
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-            icon = buatIkonPin(ctx, Color.parseColor("#0F172A"), "●")
-            title = "Lokasi Anda"
+            icon = PetaHelper.buatTitikUser(ctx)
+            title = if (hasRealGps) "Lokasi Anda" else "Lokasi perkiraan"
             snippet = String.format(Locale.US, "%.5f, %.5f", userLat, userLng)
         }
         b.mapView.overlays.add(userMarker)
 
         var pinCount = 0
 
-        // 2. Pin Kategori: Laporan Darurat (Merah)
         if (showDarurat) {
-            val redIcon = buatIkonPin(ctx, Color.parseColor("#C4352B"), "!")
+            // Satu gambar pin dipakai ulang untuk jenis kejadian yang sama
+            val pinLaporan = mutableMapOf<Int, Drawable>()
             laporanList.forEach { lap ->
                 if (lap.latitude != 0.0 || lap.longitude != 0.0) {
                     pinCount++
                     val m = Marker(b.mapView).apply {
                         position = GeoPoint(lap.latitude, lap.longitude)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                        icon = redIcon
+                        icon = pinLaporan.getOrPut(PetaHelper.ikonLaporan(lap.judul)) {
+                            PetaHelper.buatPin(ctx, PetaHelper.ikonLaporan(lap.judul), R.color.danger)
+                        }
                         title = lap.judul
                         setOnMarkerClickListener { _, _ ->
                             tampilkanDetailLaporan(lap)
@@ -301,9 +436,8 @@ class TrackingFragment : Fragment() {
             }
         }
 
-        // 3. Pin Kategori: Posko Evakuasi (Hijau)
         if (showPosko) {
-            val greenIcon = buatIkonPin(ctx, Color.parseColor("#16A34A"), "P")
+            val greenIcon = PetaHelper.buatPin(ctx, R.drawable.ic_posko, R.color.posko)
             poskoList.forEach { posko ->
                 if (posko.latitude != 0.0 || posko.longitude != 0.0) {
                     pinCount++
@@ -322,7 +456,6 @@ class TrackingFragment : Fragment() {
             }
         }
 
-        // 4. Pin Kategori: Live Responder (Biru) + hitung jarak & ETA nyata dari lokasi user
         val respondersUi = responderRawList.map { r ->
             val jarakKm = hitungJarakKm(userLat, userLng, r.latitude, r.longitude)
             val etaMenit = (jarakKm / 35.0 * 60.0).roundToInt().coerceAtLeast(1)
@@ -344,7 +477,7 @@ class TrackingFragment : Fragment() {
         }.sortedBy { it.first }
 
         if (showResponder) {
-            val blueIcon = buatIkonPin(ctx, Color.parseColor("#2563EB"), "R")
+            val blueIcon = PetaHelper.buatPin(ctx, R.drawable.ic_ambulans, R.color.accent)
             respondersUi.forEach { (_, raw, uiModel) ->
                 if (raw.latitude != 0.0 || raw.longitude != 0.0) {
                     pinCount++
@@ -365,26 +498,34 @@ class TrackingFragment : Fragment() {
 
         b.mapView.invalidate()
 
-        // Perbarui badge jumlah titik live & ringkasan unit terdekat
-        b.tvBadgeLive.text = "$pinCount titik aktif"
+        b.tvBadgeLive.text = getString(R.string.track_badge_active, pinCount)
         val models = respondersUi.map { it.third }
+        currentResponderCount = models.size
         if (models.isNotEmpty()) {
             val terdekat = models[0]
             b.tvEta.text = terdekat.eta
             b.tvJarak.text = getString(R.string.track_distance, terdekat.jarak)
-            b.tvJumlahUnit.text = getString(R.string.track_list_count, models.size)
+            b.layoutResponderState.isVisible = false
+            b.listResponder.isVisible = true
         } else {
             b.tvEta.text = "-"
-            b.tvJarak.text = "Belum ada unit responder aktif di wilayah ini"
-            b.tvJumlahUnit.text = "0 unit"
-        }
-
-        b.listResponder.adapter = ResponderAdapter(ctx, models) { selected ->
-            if (selected.latitude != 0.0 || selected.longitude != 0.0) {
-                b.mapView.controller.setZoom(15.0)
-                b.mapView.controller.animateTo(GeoPoint(selected.latitude, selected.longitude))
+            b.tvJarak.text = if (lastFetchFailed) {
+                getString(R.string.track_error_short)
+            } else {
+                getString(R.string.track_empty_state)
+            }
+            b.listResponder.isVisible = false
+            b.layoutResponderState.isVisible = true
+            if (lastFetchFailed) {
+                b.tvResponderState.setText(R.string.track_error_state)
+                b.btnCobaLagiMap.isVisible = true
+            } else {
+                b.tvResponderState.setText(R.string.track_empty_state)
+                b.btnCobaLagiMap.isVisible = false
             }
         }
+        perbaruiLabelHeaderDaftar()
+        responderAdapter?.updateData(models)
     }
 
     private fun tawarkanTambahTitikDiPeta(point: GeoPoint) {
@@ -416,7 +557,7 @@ class TrackingFragment : Fragment() {
     private fun tampilkanDetailLaporan(lap: Laporan) {
         val jarak = String.format(Locale.US, "%.1f km", hitungJarakKm(userLat, userLng, lap.latitude, lap.longitude))
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("[DARURAT] ${lap.judul}")
+            .setTitle(lap.judul)
             .setMessage(
                 "Tingkat: ${lap.tingkatDarurat}\n" +
                     "Lokasi: ${lap.lokasi}\n" +
@@ -436,7 +577,7 @@ class TrackingFragment : Fragment() {
         val jarak = String.format(Locale.US, "%.1f km", hitungJarakKm(userLat, userLng, posko.latitude, posko.longitude))
         val nomorPj = posko.kontakPj.filter { it.isDigit() }
         val builder = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("[POSKO] ${posko.namaPosko}")
+            .setTitle(posko.namaPosko)
             .setMessage(
                 "Alamat: ${posko.alamat}\n" +
                     "Kapasitas: ${posko.kapasitas}\n" +
@@ -455,7 +596,7 @@ class TrackingFragment : Fragment() {
 
     private fun tampilkanDetailResponder(unit: ResponderModel) {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("[RESPONDER] ${unit.namaUnit}")
+            .setTitle(unit.namaUnit)
             .setMessage(
                 getString(R.string.resp_dialog_message, unit.instansi, unit.status, unit.jarak, unit.eta)
             )
@@ -467,37 +608,6 @@ class TrackingFragment : Fragment() {
             .show()
     }
 
-    // Menggambar pin bulat berwarna + huruf kategori (Merah = !, Hijau = P, Biru = R, Navy = ●)
-    private fun buatIkonPin(ctx: Context, colorInt: Int, symbol: String): Drawable {
-        val density = ctx.resources.displayMetrics.density
-        val sizePx = (32 * density).toInt()
-        val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        val cx = sizePx / 2f
-        val cy = sizePx / 2f
-        val r = sizePx / 2f - 2 * density
-
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            style = Paint.Style.FILL
-        }
-        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colorInt
-            style = Paint.Style.FILL
-        }
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = 14 * density
-            textAlign = Paint.Align.CENTER
-            isFakeBoldText = true
-        }
-        canvas.drawCircle(cx, cy, r + 2 * density, borderPaint)
-        canvas.drawCircle(cx, cy, r, fillPaint)
-        val textY = cy - (textPaint.descent() + textPaint.ascent()) / 2f
-        canvas.drawText(symbol, cx, textY, textPaint)
-        return BitmapDrawable(ctx.resources, bmp)
-    }
-
     private fun hitungJarakKm(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
         if (lat2 == 0.0 && lng2 == 0.0) return 0.0
         val hasil = FloatArray(1)
@@ -505,44 +615,28 @@ class TrackingFragment : Fragment() {
         return hasil[0] / 1000.0
     }
 
-    private fun punyaIzinLokasi(): Boolean {
-        val ctx = context ?: return false
-        return ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-    }
-
-    @SuppressLint("MissingPermission")
     private fun mulaiTrackingGps() {
         val ctx = context ?: return
         perbaruiTampilanGps()
-        if (!punyaIzinLokasi()) return
+        if (!LiveLocationHelper.hasLocationPermission(ctx)) return
 
-        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        locationManager = lm
-
-        val last = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
-            .maxByOrNull { it.time }
-        if (last != null) {
-            userLat = last.latitude
-            userLng = last.longitude
+        stopLiveLocation?.invoke()
+        stopLiveLocation = LiveLocationHelper.startLiveUpdates(ctx) { loc ->
+            if (_binding == null) return@startLiveUpdates
+            userLat = loc.latitude
+            userLng = loc.longitude
+            userAccuracyM = loc.accuracy
             hasRealGps = true
             perbaruiTampilanGps()
-            if (!initialCentered && _binding != null) {
-                binding.mapView.controller.setCenter(GeoPoint(userLat, userLng))
-                initialCentered = true
-            }
-        }
 
-        runCatching {
-            if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 4000L, 5f, locationListener)
+            if (followUser) {
+                if (!zoomedToRealGps) {
+                    binding.mapView.controller.setZoom(15.5)
+                    zoomedToRealGps = true
+                }
+                binding.mapView.controller.animateTo(GeoPoint(userLat, userLng))
             }
-        }
-        runCatching {
-            if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 6000L, 10f, locationListener)
-            }
+            renderPetaDanDaftar()
         }
     }
 
@@ -550,38 +644,50 @@ class TrackingFragment : Fragment() {
         val b = _binding ?: return
         val ctx = context ?: return
         when {
+            !LiveLocationHelper.hasLocationPermission(ctx) -> {
+                b.dotGps.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_patrol))
+                b.tvStatusGps.setText(R.string.track_gps_allow)
+            }
+            !LiveLocationHelper.isLocationEnabled(ctx) -> {
+                b.dotGps.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.danger))
+                b.tvStatusGps.setText(R.string.track_gps_enable)
+            }
             hasRealGps -> {
                 b.dotGps.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_online))
-                b.tvStatusGps.text = String.format(Locale.US, "GPS · %.4f, %.4f", userLat, userLng)
-            }
-            punyaIzinLokasi() -> {
-                b.dotGps.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.accent))
-                b.tvStatusGps.text = "GPS aktif · Pekanbaru"
+                val akurasi = userAccuracyM.roundToInt().coerceAtLeast(1)
+                b.tvStatusGps.text = getString(R.string.track_gps_accuracy, akurasi)
             }
             else -> {
                 b.dotGps.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_patrol))
-                b.tvStatusGps.text = "Aktifkan GPS"
+                b.tvStatusGps.setText(R.string.track_gps_searching)
             }
         }
     }
 
     private fun bukaDialer(nomor: String) {
-        startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$nomor")))
+        startActivity(Intent(Intent.ACTION_DIAL, "tel:$nomor".toUri()))
     }
 
     override fun onResume() {
         super.onResume()
         _binding?.mapView?.onResume()
         perbaruiSubtitleHeader()
+        perbaruiTombolBatalSos()
+        mulaiTrackingGps()
     }
 
     override fun onPause() {
+        stopLiveLocation?.invoke()
+        stopLiveLocation = null
         _binding?.mapView?.onPause()
         super.onPause()
     }
 
     override fun onDestroyView() {
-        runCatching { locationManager?.removeUpdates(locationListener) }
+        stopLiveLocation?.invoke()
+        stopLiveLocation = null
+        sheetBehavior = null
+        responderAdapter = null
         _binding?.mapView?.onDetach()
         _binding = null
         super.onDestroyView()

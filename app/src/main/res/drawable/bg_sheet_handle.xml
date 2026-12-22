@@ -2,6 +2,6 @@
 <!-- Pegangan panel bawah 32x4dp -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/stroke" />
+    <solid android:color="@color/stroke_control" />
     <corners android:radius="2dp" />
 </shape>

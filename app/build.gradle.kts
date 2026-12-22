@@ -33,6 +33,10 @@ android {
     buildFeatures {
         viewBinding = true
     }
+    // Pengujian: unit test JVM memakai android.jar tiruan yang mengembalikan nilai default
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -41,28 +45,24 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
-    implementation("androidx.cardview:cardview:1.0.0")
-    // Untuk lifecycleScope + delay() di SplashActivity (Modul P6 Tahap 3)
+    implementation(libs.androidx.cardview)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    // Glide: memuat gambar dari URL ke ImageView (Modul P7 langkah 4.1)
     implementation(libs.glide)
-    // Modul P9: GridLayout, ViewPager2 (Tutorial Screen), DotsIndicator
-    implementation("androidx.gridlayout:gridlayout:1.0.0")
-    implementation("androidx.viewpager2:viewpager2:1.1.0")
-    implementation("com.tbuonomo:dotsindicator:5.1.0")
-    // Modul P10: TabLayout (Material Components) & RecyclerView
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    // Modul P12: Room Database & KSP (Room 2.7.2 kompatibel dengan Kotlin 2.2.10 & KSP2)
-    val roomVersion = "2.7.2"
-    implementation("androidx.room:room-runtime:$roomVersion")
-    implementation("androidx.room:room-ktx:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
-    // Modul P13: Retrofit + Gson Converter (REST API Self-Hosted BaaS VPS PocketBase)
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
-    // Modul P14 / Nilai Tambah UAS: Live Tracking Map (OpenStreetMap - tanpa API Key)
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
+    implementation(libs.androidx.gridlayout)
+    implementation(libs.androidx.viewpager2)
+    implementation(libs.dotsindicator)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.osmdroid.android)
+    implementation(libs.play.services.location)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.espresso.intents)
 }

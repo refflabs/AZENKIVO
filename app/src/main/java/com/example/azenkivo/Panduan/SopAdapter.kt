@@ -38,14 +38,14 @@ class SopAdapter(
                 ivIconSop.setImageResource(R.drawable.ic_tab_medis)
                 ivIconSop.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.brand))
                 tvKategoriSop.setTextColor(ContextCompat.getColor(context, R.color.brand))
-                tvBadgeSop.setBackgroundResource(R.drawable.bg_badge_accent)
-                tvBadgeSop.setTextColor(ContextCompat.getColor(context, R.color.accent_strong))
+                tvBadgeSop.setBackgroundResource(R.drawable.bg_badge_brand)
+                tvBadgeSop.setTextColor(ContextCompat.getColor(context, R.color.brand))
             } else {
                 ivIconSop.setImageResource(R.drawable.ic_tab_bencana)
-                ivIconSop.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.danger_strong))
-                tvKategoriSop.setTextColor(ContextCompat.getColor(context, R.color.danger_strong))
-                tvBadgeSop.setBackgroundResource(R.drawable.bg_badge_danger)
-                tvBadgeSop.setTextColor(ContextCompat.getColor(context, R.color.danger_strong))
+                ivIconSop.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.accent_strong))
+                tvKategoriSop.setTextColor(ContextCompat.getColor(context, R.color.accent_strong))
+                tvBadgeSop.setBackgroundResource(R.drawable.bg_badge_accent)
+                tvBadgeSop.setTextColor(ContextCompat.getColor(context, R.color.accent_strong))
             }
 
             root.contentDescription =

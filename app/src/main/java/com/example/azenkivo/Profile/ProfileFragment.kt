@@ -99,14 +99,14 @@ class ProfileFragment : Fragment() {
             )
         }
 
-        // Pengaturan SaaS Multi-Tenant Workspace
         perbaruiStatusWorkspace()
         binding.rowWorkspace.setOnClickListener { pilihWorkspaceSaas() }
 
-        // Pengaturan
         binding.switchNotif.isChecked = pref.getBoolean(KEY_NOTIF, true)
         binding.switchNotif.setOnCheckedChangeListener { _, aktif ->
             pref.edit { putBoolean(KEY_NOTIF, aktif) }
+            val pesan = if (aktif) R.string.prof_notif_on_toast else R.string.prof_notif_off_toast
+            Toast.makeText(requireContext(), pesan, Toast.LENGTH_SHORT).show()
         }
 
         // Switch GPS mencerminkan izin sistem yang sebenarnya
@@ -136,7 +136,9 @@ class ProfileFragment : Fragment() {
         val ctx = requireContext()
         val name = RetrofitClient.getTenantName(ctx)
         val plan = RetrofitClient.getTenantPlan(ctx)
-        b.tvWorkspaceStatus.text = "$name · $plan"
+        val teks = "$name · $plan"
+        b.tvWorkspaceStatus.text = teks
+        b.rowWorkspace.contentDescription = getString(R.string.prof_workspace_desc, teks)
     }
 
     // Pilih wilayah / instansi komando tanggap darurat

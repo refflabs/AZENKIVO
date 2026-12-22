@@ -1,10 +1,12 @@
-<!-- Vector Asset: Material Icon "home" -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Beranda. Sumber: Solar Icons, 480 Design (CC BY 4.0) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@android:color/black"
-        android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z" />
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M2.52,7.82 C2,8.77,2,9.91,2,12.2 V13.72 C2,17.63,2,19.58,3.17,20.79 S6.23,22,10,22 H14 C17.77,22,19.66,22,20.83,20.79 S22,17.63,22,13.72 V12.2 C22,9.92,22,8.77,21.48,7.82 C20.96,6.87,20.01,6.29,18.12,5.11 L16.12,3.87 C14.11,2.62,13.11,2,12,2 S9.89,2.62,7.88,3.87 L5.88,5.11 C3.99,6.29,3.04,6.87,2.52,7.82 M11.25,18 A0.75,0.75,0,0,0,12.75,18 V15 A0.75,0.75,0,0,0,11.25,15 Z" />
 </vector>

@@ -3,12 +3,12 @@ package com.example.azenkivo.data.api
 import android.content.Context
 import androidx.core.content.edit
 import com.example.azenkivo.data.model.Tenant
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-// Client REST API Self-Hosted BaaS & SaaS AZENKIVO (PocketBase di VPS Ubuntu, tanpa Supabase)
 object RetrofitClient {
     const val BASE_URL = "https://azenkivo.kasihnama.my.id/api/"
     const val ADMIN_DASHBOARD_URL = "https://azenkivo.kasihnama.my.id/_/"
@@ -22,9 +22,61 @@ object RetrofitClient {
     private const val KEY_TENANT_CODE = "tenant_code"
     private const val KEY_TENANT_NAME = "tenant_name"
     private const val KEY_TENANT_PLAN = "tenant_plan"
+    private const val KEY_AUTH_TOKEN = "auth_token"
+    private const val KEY_USER_ID = "user_id"
+    const val KEY_SOS_CANCEL_CODE = "active_sos_cancel_code"
+
+    @Volatile
+    private var appContext: Context? = null
+
+    /** Override token untuk pengujian SIT di JVM tanpa Android Context. */
+    @Volatile
+    var authTokenOverride: String? = null
+
+    /** Override kode batal SOS untuk pengujian SIT di JVM. */
+    @Volatile
+    var cancelCodeOverride: String? = null
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    private val authInterceptor = Interceptor { chain ->
+        val original = chain.request()
+        val builder = original.newBuilder()
+        val path = original.url().encodedPath()
+        val method = original.method()
+
+        val isPublicAuthEndpoint = path.endsWith("/collections/users/auth-with-password") ||
+            (method == "POST" && path.endsWith("/collections/users/records"))
+
+        if (!isPublicAuthEndpoint && original.header("Authorization").isNullOrBlank()) {
+            val token = authTokenOverride ?: appContext
+                ?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                ?.getString(KEY_AUTH_TOKEN, null)
+            if (!token.isNullOrBlank()) {
+                builder.header("Authorization", token)
+            }
+        }
+
+        if (original.header("X-Kode-Batal").isNullOrBlank() &&
+            path.contains("collections/laporan_darurat/records") &&
+            (method == "POST" || method == "DELETE")
+        ) {
+            val kodeBatal = cancelCodeOverride ?: appContext
+                ?.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                ?.getString(KEY_SOS_CANCEL_CODE, null)
+            if (!kodeBatal.isNullOrBlank()) {
+                builder.header("X-Kode-Batal", kodeBatal)
+            }
+        }
+
+        chain.proceed(builder.build())
+    }
 
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .writeTimeout(20, TimeUnit.SECONDS)
@@ -39,6 +91,16 @@ object RetrofitClient {
             .build()
             .create(LaporanApiService::class.java)
     }
+
+    fun getUserId(context: Context): String =
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_USER_ID, "")
+            .orEmpty()
+
+    fun isAuthenticated(context: Context): Boolean =
+        !context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_AUTH_TOKEN, null)
+            .isNullOrBlank()
 
     fun getTenantCode(context: Context): String =
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -76,13 +138,13 @@ object RetrofitClient {
         }
     }
 
-    // Filter isolasi data SaaS Multi-Tenant untuk query PocketBase
     fun tenantFilter(context: Context): String? {
         val code = getTenantCode(context)
-        return if (code == ALL_TENANTS_CODE) null else "tenant_code='$code'"
+        if (code == ALL_TENANTS_CODE) return null
+        val escaped = code.replace("\\", "\\\\").replace("'", "\\'")
+        return "tenant_code='$escaped'"
     }
 
-    // Tenant code untuk operasi tulis (POST) agar tidak pernah tersimpan "all"
     fun writableTenantCode(context: Context): String {
         val code = getTenantCode(context)
         return if (code == ALL_TENANTS_CODE) DEFAULT_TENANT_CODE else code

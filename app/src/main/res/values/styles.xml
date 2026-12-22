@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Style komponen AZENKIVO dikumpulkan di satu tempat supaya -->
+<!-- Style komponen bersama AZENKIVO -->
 <resources>
 
     <!-- Induk kosong untuk penamaan bertitik -->
@@ -17,7 +17,7 @@
     <!-- Skala tipografi Plus Jakarta Sans -->
     <style name="Azenkivo.Type" />
 
-    <!-- Judul halaman, mis -->
+    <!-- Judul halaman utama -->
     <style name="Azenkivo.Type.Headline">
         <item name="android:fontFamily">@font/jakarta_bold</item>
         <item name="android:textColor">@color/ink</item>
@@ -56,15 +56,6 @@
         <item name="android:textSize">14sp</item>
     </style>
 
-    <!-- Overline kecil berhuruf kapital, mis -->
-    <style name="Azenkivo.Type.Overline">
-        <item name="android:fontFamily">@font/jakarta_semibold</item>
-        <item name="android:textColor">@color/ink_secondary</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:letterSpacing">0.1</item>
-        <item name="android:textAllCaps">true</item>
-    </style>
-
     <!-- Teks di dalam kolom input -->
     <style name="Azenkivo.Type.Input">
         <item name="android:fontFamily">@font/jakarta_medium</item>
@@ -82,7 +73,7 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- Kolom input Guardian Shield -->
+    <!-- Kolom input -->
     <style name="Azenkivo.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/surface</item>
         <item name="boxCornerRadiusTopStart">12dp</item>
@@ -104,7 +95,7 @@
     </style>
 
     <!-- Tombol -->
-    <!-- Utama: navy solid, sudut 12dp, tinggi 56dp -->
+    <!-- Utama: slate solid, sudut 12dp, tinggi 56dp -->
     <style name="Azenkivo.Button.Primary" parent="Widget.Material3.Button">
         <item name="android:layout_height">56dp</item>
         <item name="android:insetTop">0dp</item>
@@ -128,13 +119,13 @@
         <item name="android:textColor">@color/ink</item>
         <item name="backgroundTint">@color/surface</item>
         <item name="rippleColor">@color/brand_tint</item>
-        <item name="strokeColor">@color/stroke</item>
+        <item name="strokeColor">@color/stroke_control</item>
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">12dp</item>
         <item name="iconTint">@color/ink</item>
     </style>
 
-    <!-- Tautan teks: navy semibold, tinggi sentuh 48dp -->
+    <!-- Tautan teks: slate semibold, tinggi sentuh 48dp -->
     <style name="Azenkivo.Button.Link" parent="Widget.Material3.Button.TextButton">
         <item name="android:layout_height">48dp</item>
         <item name="android:minWidth">48dp</item>
@@ -148,6 +139,15 @@
         <item name="rippleColor">@color/brand_tint</item>
     </style>
 
+    <!-- Chip filter: terpilih = slate penuh dengan teks putih -->
+    <style name="Azenkivo.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/selector_chip_latar</item>
+        <item name="chipStrokeColor">@color/selector_chip_garis</item>
+        <item name="android:textColor">@color/selector_chip_teks</item>
+        <item name="chipIconVisible">true</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+
     <!-- Bentuk lingkaran penuh untuk ShapeableImageView -->
     <style name="Azenkivo.Shape.Circle" parent="">
         <item name="cornerFamily">rounded</item>
@@ -158,12 +158,6 @@
     <style name="Azenkivo.Shape.Rounded16" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
-    </style>
-
-    <!-- Sudut 12dp untuk ShapeableImageView -->
-    <style name="Azenkivo.Shape.Rounded12" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
     </style>
 
 </resources>

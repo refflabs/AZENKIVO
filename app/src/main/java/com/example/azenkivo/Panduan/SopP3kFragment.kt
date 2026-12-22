@@ -128,7 +128,7 @@ class SopP3kFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.tvJudulDaftar.text = "Pertolongan Pertama (P3K)"
+        binding.tvJudulDaftar.setText(R.string.pand_p3k_title)
         binding.tvJumlahSop.text = getString(R.string.pand_count, sopList.size)
 
         // Klik item -> buka SopDetailActivity (aksi ditentukan di Fragment, bukan di adapter)

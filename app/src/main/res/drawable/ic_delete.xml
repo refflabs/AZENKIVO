@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Hapus. Sumber: Phosphor Icons (MIT) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#C4352B"
-        android:pathData="M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20.25,4.5 H16.5 V3.75 A2.25,2.25,0,0,0,14.25,1.5 H9.75 A2.25,2.25,0,0,0,7.5,3.75 V4.5 H3.75 A0.75,0.75,0,0,0,3.75,6 H4.5 V19.5 A1.5,1.5,0,0,0,6,21 H18 A1.5,1.5,0,0,0,19.5,19.5 V6 H20.25 A0.75,0.75,0,0,0,20.25,4.5 M9,3.75 A0.75,0.75,0,0,1,9.75,3 H14.25 A0.75,0.75,0,0,1,15,3.75 V4.5 H9 Z M18,19.5 H6 V6 H18 Z M10.5,9.75 V15.75 A0.75,0.75,0,0,1,9,15.75 V9.75 A0.75,0.75,0,0,1,10.5,9.75 M15,9.75 V15.75 A0.75,0.75,0,0,1,13.5,15.75 V9.75 A0.75,0.75,0,0,1,15,9.75" />
 </vector>

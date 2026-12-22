@@ -5,8 +5,9 @@
 
     <item
         android:id="@+id/action_notifikasi"
-        android:icon="@drawable/ic_notifikasi_circle"
-        android:title="Notifikasi"
+        android:icon="@drawable/ic_lonceng"
+        android:title="@string/menu_notifikasi"
+        app:iconTint="?attr/colorControlNormal"
         app:showAsAction="always" />
 
     <item

@@ -6,7 +6,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     tools:context=".MainActivity">
 
     <!-- Wadah tempat Fragment ditampilkan -->
@@ -28,17 +27,17 @@
         android:background="@color/stroke"
         app:layout_constraintBottom_toTopOf="@+id/bottom_nav_view" />
 
-    <!-- Material 3: tinggi standar 80dp, pill indikator slate halus -->
+    <!-- Material 3: tinggi standar 80dp, ikon Solar, pill indikator slate solid -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav_view"
         style="@style/Widget.Material3.BottomNavigationView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
+        android:background="@color/nav_bg"
         app:elevation="0dp"
         app:itemActiveIndicatorStyle="@style/AzenkivoBottomNavIndicator"
         app:itemIconSize="24dp"
-        app:itemIconTint="@color/selector_bottom_nav"
+        app:itemIconTint="@color/selector_nav_icon"
         app:itemRippleColor="@color/brand_tint"
         app:itemTextAppearanceActive="@style/AzenkivoNavLabelActive"
         app:itemTextAppearanceInactive="@style/AzenkivoNavLabel"

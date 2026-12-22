@@ -6,7 +6,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     tools:context=".TutorialActivity">
 
     <!-- Header gelombang bg_header_wafe -->
@@ -41,8 +40,8 @@
             android:background="@drawable/bg_status_badge">
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="22dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_shield_logo" />
